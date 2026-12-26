@@ -47,6 +47,7 @@ download_url_list() {
     url="$(echo "$url" | xargs)"
     case "$rel" in ''|\#*) continue ;; esac
     case "$url" in http://*|https://*) ;; *) log "SKIP invalid URL line: $rel|$url"; continue ;; esac
+    case "$rel" in /*|*..*) log "SKIP unsafe path: $rel"; continue ;; esac
     count=$((count+1))
     local dest="$EOW_ROOT/$rel"
     mkdir -p "$(dirname "$dest")"

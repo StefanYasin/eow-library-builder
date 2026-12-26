@@ -1,6 +1,14 @@
 # EOW Library Builder
 
+[![Release](https://img.shields.io/github/v/release/StefanYasin/eow-library-builder?sort=semver&style=flat-square)](https://github.com/StefanYasin/eow-library-builder/releases)
+[![Build & publish](https://github.com/StefanYasin/eow-library-builder/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/StefanYasin/eow-library-builder/actions/workflows/docker-publish.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[![Container](https://img.shields.io/badge/ghcr.io-eow--library--builder-2496ed?style=flat-square&logo=docker&logoColor=white)](https://github.com/StefanYasin/eow-library-builder/pkgs/container/eow-library-builder)
+[![TOS 7](https://img.shields.io/badge/TerraMaster-TOS%207%20Docker%20App-0ea5e9?style=flat-square)](https://github.com/StefanYasin/eow-library-builder/releases)
+
 > **Build and maintain your own resilient offline library — right on your NAS.**
+
+![EOW Library Builder dashboard](docs/dashboard.jpeg)
 
 EOW Library Builder is an independent, self-hosted web app that turns a TerraMaster NAS (and any Docker host) into a phased, resumable offline-library factory. One clean dashboard lets you download and manage curated public-domain / openly licensed knowledge collections for emergencies, off-grid living, education, and long-term preservation.
 
@@ -8,18 +16,23 @@ It is **not affiliated with** TerraMaster, Kiwix, Internet Archive, Survivor Lib
 
 - **App ID:** `stefanthepro-eow-library`
 - **Publisher:** StefanThePro
-- **Current version:** `1.0.0`
-- **License:** MIT (this software); content licenses vary by source
+- **Current version:** `1.1.0`
+- **License:** MIT (this software); content licenses vary by source — see [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md)
 - **Platform:** Docker (`x86_64`, `aarch64` image built; TOS package currently targets `x86_64`)
+- **Docs:** [Comparison & roadmap](docs/COMPARISON.md) · [Third-party notices](docs/THIRD_PARTY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ---
 
 ## What it does
 
-- **Browser dashboard** at `http://<nas-ip>:8787` with live status, disk usage, folder sizes, phase buttons, stop button, and a live log viewer.
+- **Browser dashboard** at `http://<nas-ip>:8787` with live status, disk usage, folder sizes, phase buttons, stop button, custom URL queue, and a live log viewer.
+- **Protected by an auto-generated access token** (stored in `_state/ui_token.txt` and printed once in the container log; override with `EOW_AUTH_TOKEN`). Same-origin/header checks block CSRF on all write endpoints.
 - **Phased downloads** that run in the background on the NAS — close the browser and they keep going.
 - **Resumable and idempotent:** completed files are skipped; interrupted downloads resume; each phase leaves a done marker in `_state/`.
-- **Maintenance friendly:** re-run any phase with `FORCE=1` to pick up new versions/additions, or recompute manifests/checksums any time.
+- **Free-space preflight:** refuses risky starts and asks for confirmation when space looks tight, so a batch won't silently brick your volume.
+- **Custom URL queue:** paste any direct file URL in the dashboard; it is saved to `_state/custom_urls.txt` and downloaded during `60_extras` into `Extras/Custom/`.
+- **Optional webhook notifications:** set `EOW_WEBHOOK_URL` to POST a JSON summary whenever a job finishes.
+- **Maintenance friendly:** re-run any phase with `FORCE=1` to pick up new versions/additions, or recompute manifests/checksums any time; logs are capped at 80 files.
 - **Self-contained:** all library data lives in one Docker bind mount (`/Volume1/DockerAppData/stefanthepro-eow-library/data` on TOS) and survives container rebuilds.
 
 ### Phases
@@ -69,7 +82,7 @@ Data location on TOS: `/Volume1/DockerAppData/stefanthepro-eow-library/data` (mo
 git clone https://github.com/StefanYasin/eow-library-builder.git
 cd eow-library-builder
 
-# Build locally (or use the published image ghcr.io/stefanyasin/eow-library-builder:1.0.0)
+# Build locally (or use the published image ghcr.io/stefanyasin/eow-library-builder:1.1.0)
 docker compose up -d --build
 # Open http://localhost:8787
 ```
@@ -110,10 +123,12 @@ The repository's root `docker-compose.yml` is for local/self-hosted use; the TOS
 ```
 
 ### API (used by the dashboard; handy for automation)
-- `GET /health` → `{ "ok": true, ... }`
-- `GET /api/status` → disk, job, phases, folders, recent logs, active log tail
-- `POST /api/run` `{ "phase": "10_kiwix_essentials", "force": false }`
+Send `X-EOW-Token: <token>` on API calls and `X-Requested-With: EOW-UI` on POSTs.
+- `GET /health` → `{ "ok": true, ... }` (public, for container healthchecks)
+- `GET /api/status` → disk, job, phases, folders, recent logs, active log tail, custom URLs
+- `POST /api/run` `{ "phase": "10_kiwix_essentials", "force": false, "allow_low_space": false }`
 - `POST /api/stop`
+- `GET /api/urls` / `POST /api/urls` `{ "url": "https://…/file.pdf", "filename": "file.pdf" }`
 - `GET /api/log?file=<name>.log`
 - `GET /api/logs`
 
@@ -133,16 +148,21 @@ Or add targets directly in `scripts/kiwix_resolve.py` under `TARGETS`.
 
 ## Security & data notes
 - Runs as non-root user `1000:1000`; no privileged mode; no host networking; no Docker socket mounted.
-- No credentials, API keys, or analytics are included. The app is LAN-facing by default on port `8787`; do not expose it directly to the internet without a reverse proxy/auth.
+- Dashboard is protected by an auto-generated access token (`_state/ui_token.txt`, or `EOW_AUTH_TOKEN`); API calls require `X-EOW-Token`, POSTs require `X-Requested-With: EOW-UI` and same-origin. Do not expose port `8787` directly to the internet — put it behind a VPN/reverse proxy with TLS.
+- Environment options: `EOW_AUTH_TOKEN` (custom token), `EOW_AUTH_DISABLED=1` (local development only), `EOW_WEBHOOK_URL` (completion webhook), `TZ` (timezone), `HASH=1` for `90_verify` checksums.
+- No credentials, API keys, or analytics are included in the image. See [SECURITY.md](SECURITY.md) for the full policy.
 - Downloads are rate-neutral by default (aria2c uses up to 4 connections per file); add a reverse-proxy or bandwidth limit if you share your connection with streaming.
 - Only fetch material you have the right to store; the built-in sources are public-domain, CC-licensed, or otherwise free to redistribute. Keep upstream attribution/license files with redistributed content.
 
 ## Roadmap
+- [ ] Kiwix-serve sidecar so downloaded ZIMs can be read from the same stack
+- [ ] Manifest/file browser with search over downloaded files
 - [ ] Localized descriptions for all 26 TOS languages (currently English fallback, compliant)
-- [ ] Optional checksum verification & scheduling UI
-- [ ] Docker Hub mirror + multi-arch TOS packages
-- [ ] Expand curated URL catalogs (official manuals, maps, public-domain films)
-- [ ] Optional token auth for LAN-facing deployments
+- [ ] Bandwidth/schedule controls + per-phase progress/ETA
+- [ ] Docker Hub mirror + `aarch64` TOS package
+- [ ] OPDS catalog for e-readers & optional offline AI assistant
+
+See [docs/COMPARISON.md](docs/COMPARISON.md) for how EOW Library Builder relates to Kiwix/Internet-in-a-Box, RACHEL, Project N.O.M.A.D., PrepperDisk, ArchiveBox, and more.
 
 ## Credits & upstream projects
 EOW Library Builder automates downloading from fantastic independent projects:

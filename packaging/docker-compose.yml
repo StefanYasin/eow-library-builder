@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   stefanthepro-eow-library:
-    image: ghcr.io/stefanyasin/eow-library-builder:1.0.0
+    image: ghcr.io/stefanyasin/eow-library-builder:1.1.0
     container_name: stefanthepro-eow-library
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
     volumes:
       - /Volume1/DockerAppData/stefanthepro-eow-library/data:/data
     environment:
-      - TZ=America/Toronto
+      - TZ=${TZ:-America/Toronto}
       - EOW_ROOT=/data/EOW-Library
       - EOW_SCRIPTS_DIR=/scripts
       - EOW_PORT=8080

@@ -39,7 +39,7 @@
   .dot.run { background: var(--accent-2); box-shadow: 0 0 0 4px rgba(56,189,248,.18); animation: pulse 1.4s infinite; }
   @keyframes pulse { 50% { opacity: .45; } }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
   .card h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
   .stat-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
@@ -61,7 +61,7 @@
   .btn.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
   .batch-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; }
   .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 1040px) { .phases { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .phases { grid-template-columns: 1fr; } }
   .phase { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; display: flex; flex-direction: column; gap: 8px; }
   .phase.running { border-color: var(--accent-2); box-shadow: 0 0 0 1px rgba(56,189,248,.25); }
   .phase.done { border-color: #1f5f4b; }
@@ -82,9 +82,30 @@
   .footer { margin-top: 18px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .log-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
   .progress-lines { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .overlay { position: fixed; inset: 0; background: rgba(4, 8, 16, .86); z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .overlay .box { max-width: 460px; width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 24px 80px rgba(0,0,0,.5); }
+  .overlay h2 { margin: 0 0 6px; font-size: 20px; }
+  .overlay p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .input { background: #0a1220; color: var(--text); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; font-size: 13px; width: 100%; }
+  .input:focus { outline: 2px solid rgba(56,189,248,.35); border-color: #2d7fac; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row .input { flex: 1 1 240px; width: auto; }
+  .url-list { margin-top: 10px; display: grid; gap: 6px; font-size: 12.5px; }
+  .url-item { display: flex; gap: 10px; justify-content: space-between; border-bottom: 1px dashed #1e2d45; padding: 5px 0; }
+  .url-item span:last-child { color: var(--muted); word-break: break-all; text-align: right; }
 </style>
 </head>
 <body>
+<div class="overlay" id="authOverlay" style="display:none">
+  <div class="box">
+    <h2>EOW Library Builder</h2>
+    <p>Enter the dashboard access token. On first boot it is printed in the container log and saved to <code>EOW-Library/_state/ui_token.txt</code>.</p>
+    <div class="row">
+      <input class="input" id="tokenInput" type="password" placeholder="Access token" autocomplete="off">
+      <button class="btn primary" onclick="login()">Unlock</button>
+    </div>
+  </div>
+</div>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -154,6 +175,17 @@
   <div class="phases" id="phases"></div>
 
   <div class="card" style="margin-top:16px">
+    <h2>Custom URL Queue</h2>
+    <p class="sub" style="margin:0 0 10px">Add any direct file URL (PDF, map, archive) to your offline library. Custom items are downloaded during the <b>60_extras</b> phase into <code>Extras/Custom/</code>.</p>
+    <div class="row">
+      <input class="input" id="customUrl" type="url" placeholder="https://example.com/file.pdf">
+      <input class="input" id="customName" type="text" placeholder="optional filename.pdf" style="flex:0 1 200px">
+      <button class="btn primary" onclick="addCustomUrl()">Add URL</button>
+    </div>
+    <div class="url-list" id="customUrls"></div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
     <div class="log-head">
       <h2 style="margin:0">Live Log</h2>
       <div class="actions">
@@ -172,7 +204,27 @@
 <script>
 let STATE = null;
 let selectedLog = null;
-let logTimer = null;
+let TOKEN = localStorage.getItem('eow_token') || '';
+let AUTH_VISIBLE = false;
+
+function showLogin() {
+  if (AUTH_VISIBLE) return; AUTH_VISIBLE = true;
+  $('authOverlay').style.display = 'flex';
+  setTimeout(() => { try { $('tokenInput').focus(); } catch (e) {} }, 50);
+}
+function hideLogin() { AUTH_VISIBLE = false; $('authOverlay').style.display = 'none'; }
+function login() {
+  TOKEN = ($('tokenInput').value || '').trim();
+  if (!TOKEN) return;
+  localStorage.setItem('eow_token', TOKEN);
+  hideLogin();
+  refresh();
+}
+function authHeaders(extra) {
+  const h = Object.assign({'X-Requested-With': 'EOW-UI'}, extra || {});
+  if (TOKEN) h['X-EOW-Token'] = TOKEN;
+  return h;
+}
 
 function fmtBytes(n) {
   if (n === null || n === undefined) return '-';
@@ -185,23 +237,56 @@ function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function api(path, opts) {
+  opts = opts || {};
+  opts.headers = authHeaders(opts.headers || {});
   const r = await fetch(path, opts);
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  if (r.status === 401) { showLogin(); throw new Error('Authentication required'); }
+  if (!r.ok) { const err = new Error(data.error || ('HTTP ' + r.status)); err.code = data.code; throw err; }
+  hideLogin();
   return data;
 }
+async function fetchLog(name) {
+  const r = await fetch('/api/log?file=' + encodeURIComponent(name), { headers: authHeaders() });
+  if (r.status === 401) { showLogin(); throw new Error('Authentication required'); }
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return await r.text();
+}
 
-async function runPhase(phase, force) {
+async function runPhase(phase, force, allowLow, skipConfirm) {
+  if (!skipConfirm && (phase === 'all' || phase === 'everything')) {
+    const msg = phase === 'everything'
+      ? 'Run EVERYTHING? This downloads roughly 430-470 GB across all phases, including Wikipedia Maxi (~119 GB), and may take many hours.'
+      : 'Run the Standard Batch? This downloads roughly 310-350 GB across phases (excluding Wikipedia Maxi) and may take many hours.';
+    if (!confirm(msg)) return;
+  }
   try {
-    await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({phase, force: !!force}) });
+    await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({phase, force: !!force, allow_low_space: !!allowLow}) });
     await refresh();
   } catch (e) {
-    alert('Could not start phase: ' + e.message);
+    if (e.code === 'low_space' && !allowLow) {
+      if (confirm(e.message + '\n\nContinue anyway? The download may fill your disk.')) {
+        return runPhase(phase, force, true, true);
+      }
+      return;
+    }
+    if (e.message !== 'Authentication required') alert('Could not start phase: ' + e.message);
   }
 }
 async function stopJob() {
   try { await api('/api/stop', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' }); await refresh(); }
-  catch (e) { alert('Stop failed: ' + e.message); }
+  catch (e) { if (e.message !== 'Authentication required') alert('Stop failed: ' + e.message); }
+}
+async function addCustomUrl() {
+  const url = ($('customUrl').value || '').trim();
+  const filename = ($('customName').value || '').trim();
+  if (!url) return;
+  try {
+    const r = await api('/api/urls', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({url, filename}) });
+    $('customUrl').value = ''; $('customName').value = '';
+    if (r.duplicate) alert('That URL is already in the custom queue.');
+    await refresh();
+  } catch (e) { if (e.message !== 'Authentication required') alert('Could not add URL: ' + e.message); }
 }
 
 function render() {
@@ -267,6 +352,11 @@ function render() {
     </div>`;
   }).join('');
 
+  // custom URLs
+  const urls = d.custom_urls || [];
+  $('customUrls').innerHTML = urls.length ? urls.map(u =>
+    `<div class="url-item"><span>${esc(u.path)}</span><span>${esc(u.url)}</span></div>`).join('') : '<div class="muted">No custom URLs queued yet.</div>';
+
   // log selector
   const sel = $('logSelect');
   const logs = d.logs || [];
@@ -284,7 +374,7 @@ async function refresh() {
     STATE = await api('/api/status');
     render();
   } catch (e) {
-    $('footerState').textContent = 'Connection error: ' + e.message;
+    if (e.message !== 'Authentication required') $('footerState').textContent = 'Connection error: ' + e.message;
   }
 }
 function onLogSelect() {
@@ -296,8 +386,7 @@ async function refreshLog() {
   const name = $('logSelect').value;
   if (!name) return;
   try {
-    const r = await fetch('/api/log?file=' + encodeURIComponent(name));
-    const t = await r.text();
+    const t = await fetchLog(name);
     $('logView').textContent = t || '(empty log)';
     const el = $('logView'); el.scrollTop = el.scrollHeight;
   } catch (e) {}
@@ -309,8 +398,7 @@ setInterval(async () => {
       const name = STATE.job.log || STATE.active_log;
       if (name) {
         try {
-          const r = await fetch('/api/log?file=' + encodeURIComponent(name));
-          const t = await r.text();
+          const t = await fetchLog(name);
           $('logView').textContent = t || '';
           const el = $('logView'); el.scrollTop = el.scrollHeight;
         } catch (e) {}

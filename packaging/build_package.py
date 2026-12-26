@@ -79,6 +79,9 @@ def validate():
             errors.append(f"docker-compose missing: {needle}")
     if re.search(r":latest\b", dc):
         errors.append("docker-compose must not use :latest")
+    want_img = f"ghcr.io/stefanyasin/eow-library-builder:{cfg.get('version')}"
+    if f"image: {want_img}" not in dc:
+        errors.append(f"docker-compose image tag must match config version: {want_img}")
     return errors, cfg
 
 

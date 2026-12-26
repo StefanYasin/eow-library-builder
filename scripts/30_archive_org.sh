@@ -13,6 +13,8 @@ while IFS='|' read -r item subdir; do
   item="$(echo "${item%%$'\r'}" | xargs)"
   subdir="$(echo "${subdir%%$'\r'}" | xargs)"
   case "$item" in ''|\#*) continue ;; esac
+  case "$item" in *[!A-Za-z0-9._-]*) log "SKIP invalid archive item id: $item"; continue ;; esac
+  case "$subdir" in /*|*..*) log "SKIP unsafe subdir: $subdir"; continue ;; esac
   [ -z "$subdir" ] && subdir="$item"
   dest="$EOW_ROOT/$subdir"
   mkdir -p "$dest"

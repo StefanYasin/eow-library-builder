@@ -2,7 +2,7 @@ FROM python:3.12-slim
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
-    TZ=America/Toronto \
+    TZ=Etc/UTC \
     EOW_ROOT=/data/EOW-Library \
     EOW_SCRIPTS_DIR=/scripts \
     EOW_HOST=0.0.0.0 \
