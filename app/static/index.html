@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EOW Library Builder</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #121c2e;
+    --panel-2: #17243a;
+    --border: #263852;
+    --text: #e7eef8;
+    --muted: #93a4bd;
+    --accent: #f5a524;
+    --accent-2: #38bdf8;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.45; }
+  a { color: var(--accent-2); }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 22px 20px 48px; }
+  header.top { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .brand { display: flex; gap: 12px; align-items: center; min-width: 260px; }
+  .brand svg { width: 48px; height: 48px; flex: 0 0 auto; }
+  .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.2px; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .top-right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--muted); background: var(--panel); }
+  .pill b { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: inline-block; }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.run { background: var(--accent-2); box-shadow: 0 0 0 4px rgba(56,189,248,.18); animation: pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .stat-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .big { font-size: 24px; font-weight: 750; letter-spacing: .2px; }
+  .sub { color: var(--muted); font-size: 12.5px; }
+  .bar { height: 10px; background: #0a101c; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin: 10px 0 6px; }
+  .bar > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .5s ease; }
+  .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 8px; font-size: 13px; }
+  .folders .f { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #1e2d45; }
+  .folders .f span:last-child { color: var(--muted); white-space: nowrap; }
+  .banner { border: 1px solid #3b2f14; background: #1b170c; color: #fde8b5; border-radius: 12px; padding: 12px 14px; margin: 12px 0 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner strong { color: var(--accent); }
+  .btn { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; transition: filter .15s, border-color .15s; }
+  .btn:hover { filter: brightness(1.15); border-color: #3d567a; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: linear-gradient(180deg, #2b7fb2, #1e5f88); border-color: #2d7fac; }
+  .btn.gold { background: linear-gradient(180deg, #b27412, #8a5908); border-color: #a26c12; }
+  .btn.danger { background: #5a1f24; border-color: #8a2c35; }
+  .btn.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+  .batch-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 16px; }
+  .phases { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 1040px) { .phases { grid-template-columns: 1fr; } }
+  .phase { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .phase.running { border-color: var(--accent-2); box-shadow: 0 0 0 1px rgba(56,189,248,.25); }
+  .phase.done { border-color: #1f5f4b; }
+  .phase-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .phase-title { font-weight: 700; font-size: 15.5px; }
+  .phase-size { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .phase-desc { color: #c4d1e3; font-size: 13px; min-height: 36px; }
+  .phase-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .status { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .status.done { color: var(--ok); border-color: #1f5f4b; background: #0d2420; }
+  .status.running { color: var(--accent-2); border-color: #1f5872; background: #0c2231; }
+  .status.todo { color: var(--muted); }
+  .status.failed { color: var(--bad); border-color: #6b252b; background: #271114; }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  pre.log { margin: 0; background: #070d17; border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: #c8d6e8; font-family: var(--mono); font-size: 11.5px; line-height: 1.45; max-height: 330px; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  select { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }
+  .muted { color: var(--muted); }
+  .footer { margin-top: 18px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .log-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .progress-lines { font-size: 12px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#f5a524"/>
+          </linearGradient>
+        </defs>
+        <path d="M256 28 448 132v248L256 484 64 380V132z" fill="#0f1b2d" stroke="url(#g)" stroke-width="18"/>
+        <rect x="142" y="170" width="228" height="44" rx="10" fill="#f5a524"/>
+        <rect x="142" y="234" width="190" height="40" rx="10" fill="#38bdf8"/>
+        <rect x="142" y="294" width="228" height="44" rx="10" fill="#e7eef8"/>
+        <circle cx="256" cy="398" r="26" fill="none" stroke="#34d399" stroke-width="14"/>
+        <path d="M244 398l9 9 16-18" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h1>EOW Library Builder</h1>
+        <p>Resilient offline knowledge, built one phase at a time.</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="pill">Version <b id="ver">-</b></span>
+      <span class="pill"><span id="jobDot" class="dot"></span> <b id="jobState">Idle</b></span>
+    </div>
+  </header>
+
+  <div class="banner" id="jobBanner" style="display:none">
+    <span><strong id="jobBannerPhase"></strong> <span id="jobBannerMsg"></span></span>
+    <span style="margin-left:auto"></span>
+    <button class="btn danger small" id="stopBtn" onclick="stopJob()">Stop current job</button>
+  </div>
+
+  <div class="grid" style="margin-bottom:16px">
+    <div class="card">
+      <h2>Library Storage</h2>
+      <div class="stat-row">
+        <div>
+          <div class="big" id="usedBig">-</div>
+          <div class="sub" id="usedSub">-</div>
+        </div>
+        <div style="text-align:right">
+          <div class="big" id="freeBig">-</div>
+          <div class="sub">free on target filesystem</div>
+        </div>
+      </div>
+      <div class="bar"><i id="diskBar"></i></div>
+      <div class="progress-lines" id="diskLine">-</div>
+      <div class="sub" style="margin-top:8px;word-break:break-all">Library path: <span id="rootPath">-</span></div>
+    </div>
+    <div class="card">
+      <h2>Library Folders</h2>
+      <div class="stat-row">
+        <div><div class="big" id="fileCount">-</div><div class="sub">files collected</div></div>
+        <div style="text-align:right"><div class="big" id="totalSize">-</div><div class="sub">total library size</div></div>
+      </div>
+      <div class="folders" id="folders"></div>
+    </div>
+  </div>
+
+  <div class="batch-bar">
+    <button class="btn primary" onclick="runPhase('all', false)" id="btnAll">Run Standard Batch (all)</button>
+    <button class="btn gold" onclick="runPhase('everything', false)" id="btnEverything">Run Everything (incl. Wikipedia Maxi)</button>
+    <span class="sub">Batches run sequentially. Each phase is resumable and skips files already complete.</span>
+  </div>
+
+  <div class="phases" id="phases"></div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="log-head">
+      <h2 style="margin:0">Live Log</h2>
+      <div class="actions">
+        <select id="logSelect" onchange="onLogSelect()"></select>
+        <button class="btn small" onclick="refreshLog()">Refresh Log</button>
+      </div>
+    </div>
+    <pre class="log" id="logView">Waiting for status...</pre>
+  </div>
+
+  <div class="footer">
+    <span>EOW Library Builder — self-hosted offline library manager. Everything runs inside your NAS; no cloud dependency.</span>
+    <span id="footerState"></span>
+  </div>
+</div>
+<script>
+let STATE = null;
+let selectedLog = null;
+let logTimer = null;
+
+function fmtBytes(n) {
+  if (n === null || n === undefined) return '-';
+  const units = ['B','KB','MB','GB','TB'];
+  let i = 0; let v = Number(n);
+  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+  return v.toFixed(v >= 100 ? 0 : (v >= 10 ? 1 : 2)) + ' ' + units[i];
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+
+async function runPhase(phase, force) {
+  try {
+    await api('/api/run', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({phase, force: !!force}) });
+    await refresh();
+  } catch (e) {
+    alert('Could not start phase: ' + e.message);
+  }
+}
+async function stopJob() {
+  try { await api('/api/stop', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' }); await refresh(); }
+  catch (e) { alert('Stop failed: ' + e.message); }
+}
+
+function render() {
+  if (!STATE) return;
+  const d = STATE;
+  $('ver').textContent = 'v' + d.version;
+  $('rootPath').textContent = d.root;
+  const job = d.job || {};
+  const running = !!job.running;
+  $('jobDot').className = 'dot ' + (running ? 'run' : (job.returncode === 0 ? 'ok' : (job.returncode ? 'bad' : '')));
+  $('jobState').textContent = running ? ('Running ' + job.phase) : (job.returncode !== null && job.returncode !== undefined ? (job.returncode === 0 ? 'Last run OK' : 'Last run failed') : 'Idle');
+  $('jobBanner').style.display = running ? 'flex' : 'none';
+  if (running) {
+    $('jobBannerPhase').textContent = job.phase;
+    $('jobBannerMsg').textContent = 'is running in the background. You can close this browser tab — the download continues.';
+  }
+  $('btnAll').disabled = running;
+  $('btnEverything').disabled = running;
+
+  if (d.disk) {
+    $('usedBig').textContent = fmtBytes(d.disk.used);
+    $('usedSub').textContent = 'of ' + fmtBytes(d.disk.total) + ' total';
+    $('freeBig').textContent = fmtBytes(d.disk.free);
+    const pct = d.disk.total ? (d.disk.used / d.disk.total * 100) : 0;
+    $('diskBar').style.width = Math.min(100, pct).toFixed(1) + '%';
+    $('diskLine').textContent = 'Target filesystem: ' + pct.toFixed(1) + '% used, ' + fmtBytes(d.disk.free) + ' available.';
+  }
+  $('fileCount').textContent = (d.total_files || 0).toLocaleString();
+  $('totalSize').textContent = fmtBytes(d.total_bytes || 0);
+  const folders = (d.folders || []);
+  $('folders').innerHTML = folders.length ? folders.map(f =>
+    `<div class="f"><span>${esc(f.name)}</span><span>${fmtBytes(f.bytes)} · ${f.files} files</span></div>`).join('') : '<div class="muted">No files downloaded yet.</div>';
+
+  const phasesEl = $('phases');
+  const phaseStatus = (p) => {
+    if (job.running && job.phase === p.id) return {cls:'running', label:'Running'};
+    if (job.running && (job.phase === 'all' || job.phase === 'everything') && p.id !== '11_kiwix_wikipedia_maxi') return {cls:'todo', label: p.done_at ? 'Done' : 'Queued'};
+    if (p.done_at) return {cls:'done', label:'Done'};
+    if (job.phase === p.id && job.returncode !== null && job.returncode !== undefined) return {cls:'failed', label:'Failed'};
+    return {cls:'todo', label:'Not downloaded'};
+  };
+  phasesEl.innerHTML = (d.phases || []).map(p => {
+    const st = phaseStatus(p);
+    const doneCls = p.done_at ? 'done' : '';
+    const runCls = st.cls === 'running' ? 'running' : '';
+    const disabled = running ? 'disabled' : '';
+    const runLabel = p.done_at ? 'Re-run (force)' : 'Run phase';
+    const runAttr = p.done_at ? `runPhase('${p.id}', true)` : `runPhase('${p.id}', false)`;
+    const doneText = p.done_at ? `<span class="sub" title="Completed at ${esc(p.done_at)}">completed</span>` : '';
+    return `<div class="phase ${doneCls} ${runCls}">
+      <div class="phase-head">
+        <div><div class="phase-title">${esc(p.title)}</div><div class="phase-size">${esc(p.size || '')} · <span class="muted">${esc(p.id)}</span></div></div>
+        <span class="status ${st.cls}">${st.label}</span>
+      </div>
+      <div class="phase-desc">${esc(p.desc)}</div>
+      <div class="phase-foot">
+        <div class="actions">
+          <button class="btn small ${p.done_at ? '' : 'primary'}" ${disabled} onclick="${runAttr}">${runLabel}</button>
+          ${doneText}
+        </div>
+        <span class="sub">${p.done_at ? 'Resumable' : ''}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  // log selector
+  const sel = $('logSelect');
+  const logs = d.logs || [];
+  const want = selectedLog || d.active_log;
+  if (sel.dataset.sig !== logs.map(l=>l.name).join('|') || sel.value !== want) {
+    sel.dataset.sig = logs.map(l=>l.name).join('|');
+    sel.innerHTML = logs.length ? logs.map(l => `<option value="${esc(l.name)}" ${l.name === want ? 'selected' : ''}>${esc(l.name)} (${fmtBytes(l.size)})</option>`).join('') : '<option value="">(no logs yet)</option>';
+  }
+  if (!selectedLog) $('logView').textContent = d.log_tail || 'No log output yet. Run a phase to see live progress here.';
+  $('footerState').textContent = running ? 'Job active' : 'Ready';
+}
+
+async function refresh() {
+  try {
+    STATE = await api('/api/status');
+    render();
+  } catch (e) {
+    $('footerState').textContent = 'Connection error: ' + e.message;
+  }
+}
+function onLogSelect() {
+  selectedLog = $('logSelect').value || null;
+  selectedLog ? refreshLog() : refresh();
+}
+async function refreshLog() {
+  if (!STATE) return;
+  const name = $('logSelect').value;
+  if (!name) return;
+  try {
+    const r = await fetch('/api/log?file=' + encodeURIComponent(name));
+    const t = await r.text();
+    $('logView').textContent = t || '(empty log)';
+    const el = $('logView'); el.scrollTop = el.scrollHeight;
+  } catch (e) {}
+}
+setInterval(async () => {
+  await refresh();
+  if (STATE && STATE.job && STATE.job.running) {
+    if (!selectedLog) {
+      const name = STATE.job.log || STATE.active_log;
+      if (name) {
+        try {
+          const r = await fetch('/api/log?file=' + encodeURIComponent(name));
+          const t = await r.text();
+          $('logView').textContent = t || '';
+          const el = $('logView'); el.scrollTop = el.scrollHeight;
+        } catch (e) {}
+      }
+    } else {
+      refreshLog();
+    }
+  }
+}, 2000);
+refresh();
+refreshLog();
+</script>
+</body>
+</html>

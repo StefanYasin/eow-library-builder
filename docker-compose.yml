@@ -1,0 +1,23 @@
+services:
+  eow-library-builder:
+    build: .
+    image: ghcr.io/stefanyasin/eow-library-builder:1.0.0
+    container_name: eow-library-builder
+    restart: unless-stopped
+    ports:
+      - "8787:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=America/Toronto
+      - EOW_ROOT=/data/EOW-Library
+      - EOW_SCRIPTS_DIR=/scripts
+      - EOW_PORT=8080
+      - PYTHONUNBUFFERED=1
+      - HF_HUB_DISABLE_TELEMETRY=1
+    user: "1000:1000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3

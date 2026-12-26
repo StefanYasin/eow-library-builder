@@ -1,0 +1,4 @@
+# Official guides and manuals: <relative_path_inside_downloads>|<url>
+# Existing NAS PDFs (from the EOW-Survival-Library sync) cover most Army/FEMA/Hesperian manuals already.
+# Add extra official PDFs here, one per line. Example verified entry:
+Official_Guides/US_Federal/911_Commission_Report.pdf|https://9-11commission.gov/report/911Report.pdf

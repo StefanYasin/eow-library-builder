@@ -1,0 +1,3 @@
+# Extras (maps, software, public-domain video, misc):
+# <relative_path_inside_downloads>|<url>
+# Add direct file URLs here, one per line.

@@ -1,0 +1,3 @@
+# Internet Archive items to download: <item_id>|<destination_subfolder>
+# Add more lines as needed (one item per line). Items are fetched from https://archive.org/download/<item_id>/
+2012_cdw3d_dvd_set|CD3WD
