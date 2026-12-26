@@ -26,6 +26,7 @@ claim to something you can inspect or verify.
 | Source SBOM | SPDX JSON published with each release | `anchore/sbom-action` in `release.yml` |
 | Reproducible packages | Fixed tar metadata + `gzip mtime=0` | [packaging/build_package.py](../packaging/build_package.py); tested in `test_packaging.py` |
 | Release checksums | SHA-256 per package + combined `SHA256SUMS` | GitHub Releases assets |
+| Signed release blobs | Keyless Sigstore signatures + certificates (`.sig` / `.pem`) for packages and `SHA256SUMS` | `release.yml` (`cosign sign-blob`), GitHub Releases assets |
 | Container hardening | Non-root `1000:1000`, no privileged mode, no host network, no Docker socket | [Dockerfile](../Dockerfile), compose files |
 | Health checks | Container `HEALTHCHECK` + public `GET /health` | [Dockerfile](../Dockerfile) |
 | API description | OpenAPI 3.0.3 document for all endpoints | [docs/openapi.yaml](openapi.yaml) |
@@ -45,12 +46,19 @@ sha256sum -c stefanthepro-eow-library.tar.gz.sha256
 gh attestation verify stefanthepro-eow-library.tar.gz \
   --repo StefanYasin/eow-library-builder
 
-# 3. Keyless Sigstore signature on the container image
+# 3. Keyless Sigstore blob signature on the package
+cosign verify-blob stefanthepro-eow-library.tar.gz \
+  --signature stefanthepro-eow-library.tar.gz.sig \
+  --certificate stefanthepro-eow-library.tar.gz.pem \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate-identity-regexp 'https://github.com/StefanYasin/eow-library-builder/.github/workflows/.*'
+
+# 4. Keyless Sigstore signature on the container image
 cosign verify ghcr.io/stefanyasin/eow-library-builder:1.2.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp 'https://github.com/StefanYasin/eow-library-builder/.github/workflows/.*'
 
-# 4. Reproducible TOS package
+# 5. Reproducible TOS package
 python packaging/build_package.py
 diff <(cut -d' ' -f1 dist/stefanthepro-eow-library.tar.gz.sha256) \
      <(cut -d' ' -f1 <(curl -fsSL https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.0/stefanthepro-eow-library.tar.gz.sha256))
