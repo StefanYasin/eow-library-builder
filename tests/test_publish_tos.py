@@ -171,6 +171,41 @@ def test_cmd_submit_failed_task_reports_step_advice(capsys):
     assert "bad json" in out and "fix config.ini" in out
 
 
+def test_cmd_submit_hash_mismatch_cancels(capsys):
+    app_uuid = "app-1"
+
+    def handler(req):
+        if req["method"] == "GET" and req["url"].endswith(f"/v1/apps/{app_uuid}"):
+            return {"id": app_uuid, "platform": "x86_64"}
+        if req["method"] == "POST" and req["url"].endswith(f"/v1/apps/{app_uuid}/versions"):
+            return {"task_id": "task-h"}
+        if req["url"].endswith("/versions/tasks/task-h") and req["method"] == "GET":
+            return {"all_status": 2}
+        if req["url"].endswith("/versions/tasks/task-h/result"):
+            return {"app_name": "EOW", "version_number": "1.2.0", "platform": "x86_64", "file_size": 1,
+                    "file_hash": "aaaa", "category": [], "release_notes": ""}
+        if req["url"].endswith("/versions/tasks/task-h/cancel"):
+            return None
+        raise AssertionError(f"unexpected request {req['method']} {req['url']}")
+
+    api = pt.Api("tok", base_url="https://api.example", opener=FakeOpener(handler))
+
+    class Args:
+        app = app_uuid
+        tag = "1.2.0"
+        url = "https://github.com/x/y/releases/download/v1.2.0/pkg.tar.gz"
+        comments = ""
+        attachment = None
+        allow_mismatch = False
+        dry_run = False
+        poll_interval = 0
+        sha256 = "bbbb"
+
+    assert pt.cmd_submit(api, Args()) == 1
+    out = capsys.readouterr().out
+    assert "file_hash" in out and "Refusing to confirm" in out
+
+
 def test_cmd_submit_rejects_long_comments_before_api_call():
     def handler(req):
         raise AssertionError("must not call API for overlong comments")

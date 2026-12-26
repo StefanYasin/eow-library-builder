@@ -36,8 +36,12 @@ Tag push triggers:
 - **CI** (branch/PR also) — lint, tests, coverage gate, ShellCheck, package validation.
 - **Build and publish container** — multi-arch (`linux/amd64`, `linux/arm64`) GHCR image with SBOM +
   max provenance attestations and keyless cosign signature.
-- **Release packages** — x86_64 and aarch64 TOS packages, checksums, source SPDX SBOM, build
-  provenance attestation, and a GitHub Release with all assets.
+- **Release packages** — x86_64 and aarch64 TOS packages, SHA-256 checksums, keyless Sigstore
+  blob signatures + certificates (`.sig` / `.pem`), source SPDX SBOM, build-provenance attestation,
+  and a GitHub Release with all assets.
+
+To rebuild/re-sign assets for an existing release without moving the tag, run the release workflow
+manually: `gh workflow run release.yml -f tag=vX.Y.Z --ref main`.
 
 Wait for both tag workflows to finish:
 
@@ -54,9 +58,11 @@ The helper `tools/publish_tos.py` uses only the standard library and reads the t
 ```bash
 export TDP_API_TOKEN="tdp_..."   # PowerShell: $env:TDP_API_TOKEN = "..."
 python tools/publish_tos.py status
+EXPECTED_SHA="$(cut -d' ' -f1 <(curl -fsSL https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.0/stefanthepro-eow-library.tar.gz.sha256))"
 python tools/publish_tos.py submit \
   --tag 1.2.0 \
   --url https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.0/stefanthepro-eow-library.tar.gz \
+  --sha256 "$EXPECTED_SHA" \
   --comments "Short reviewer-facing summary (max 500 characters)."
 ```
 
@@ -65,8 +71,9 @@ What `submit` does:
 1. `POST /v1/apps/{uuid}/versions` → validation task.
 2. Polls the task (`all_status` 2 = passed, 3 = failed) and prints every failed step's message and
    advice without confirming.
-3. Fetches the parse result and checks `version_number` matches the tag and `platform` matches the
-   app before confirming; on mismatch it cancels the task instead of creating a bad version.
+3. Fetches the parse result and checks `version_number` matches the tag, `platform` matches the
+   app, and (when `--sha256` is given) `file_hash` matches the published checksum before confirming;
+   on mismatch it cancels the task instead of creating a bad version.
 4. Optionally uploads a supporting attachment (`--attachment release-notes.pdf`), confirms with
    comments, and prints the new version UUID.
 
@@ -85,10 +92,13 @@ Notes:
   can run per developer at a time.
 - The release package URL host must match the app repo host (`github.com`).
 - The x86_64 app entity is `stefanthepro-eow-library` (UUID `1cd915cf-09ed-48d8-b45c-8e8bbb1244a1`).
-- aarch64 is a separate app entity because architecture is fixed per app. Register it once with
-  `app_id: stefanthepro-eow-library-aarch64`, `kind: docker`, `platform: aarch64`, repo
-  `https://github.com/StefanYasin/eow-library-builder`, then pass its UUID with `--app` or
-  `TDP_APP_UUID` and submit `stefanthepro-eow-library-aarch64.tar.gz`.
+- aarch64 is a separate app entity because architecture is fixed per app: app ID
+  `stefanthepro-eow-library-aarch64`, UUID `2919e410-1b76-433a-b99e-f4e8b96c47df`. Pass it with
+  `--app 2919e410-1b76-433a-b99e-f4e8b96c47df` or `TDP_APP_UUID`, and submit
+  `stefanthepro-eow-library-aarch64.tar.gz`.
+- If you ever replace a GitHub Release asset at the exact same URL, TerraMaster's validator may
+  serve a cached copy of the previous bytes; append a harmless query string (for example
+  `?v=<sha256-prefix>`) to `browser_download_url` so the new bytes are fetched.
 - Never log or share `TDP_API_TOKEN`; rotate it in the developer portal if it is exposed.
 
 ## 4. After publishing

@@ -263,6 +263,9 @@ def cmd_submit(api, args):
         problems.append(f"version_number {result.get('version_number')!r} != tag {expected_version!r}")
     if result.get("platform") != app.get("platform"):
         problems.append(f"platform {result.get('platform')!r} != app platform {app.get('platform')!r}")
+    expected_sha = getattr(args, "sha256", None)
+    if expected_sha and str(result.get("file_hash", "")).lower() != expected_sha.strip().lower():
+        problems.append(f"file_hash {result.get('file_hash')!r} != expected {expected_sha!r}")
     if problems and not args.allow_mismatch:
         print("Refusing to confirm: " + "; ".join(problems))
         api.cancel_task(args.app, task_id)
@@ -331,7 +334,8 @@ def build_parser():
     p.add_argument("--comments", default="", help="submission note for reviewers (max 500 chars)")
     p.add_argument("--attachment", default=None, help="optional supporting document to attach")
     p.add_argument("--poll-interval", type=float, default=2.0)
-    p.add_argument("--allow-mismatch", action="store_true", help="confirm even if parsed version/platform looks wrong")
+    p.add_argument("--sha256", default=None, help="expected SHA-256 of the package bytes (from the .sha256 asset)")
+    p.add_argument("--allow-mismatch", action="store_true", help="confirm even if parsed version/platform/hash looks wrong")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(func=cmd_submit)
 
