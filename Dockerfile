@@ -1,7 +1,17 @@
-FROM python:3.12-slim
+FROM python:3.12-slim-bookworm
+
+ARG APP_VERSION=1.2.0
+LABEL org.opencontainers.image.title="EOW Library Builder" \
+      org.opencontainers.image.description="Self-hosted resilient offline library builder for NAS and Docker" \
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.license="MIT" \
+      org.opencontainers.image.source="https://github.com/StefanYasin/eow-library-builder" \
+      org.opencontainers.image.authors="StefanThePro" \
+      org.opencontainers.image.vendor="StefanThePro"
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
     TZ=Etc/UTC \
     EOW_ROOT=/data/EOW-Library \
     EOW_SCRIPTS_DIR=/scripts \
@@ -22,7 +32,7 @@ COPY app /app
 RUN chmod +x /scripts/*.sh /scripts/*.py \
     && chown -R root:root /app /scripts \
     && chmod -R a+rX /app /scripts \
-    && mkdir -p /data/EOW-Library /_state /_logs \
+    && mkdir -p /data/EOW-Library /_state /_logs /import \
     && chown -R 1000:1000 /data /home/eow
 
 WORKDIR /app

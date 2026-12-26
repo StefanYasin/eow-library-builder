@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement or a new content source
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to do that is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: license
+    attributes:
+      label: Content sources (if adding a URL list or catalog pack)
+      options:
+        - label: Any proposed content source is public domain, openly licensed, or explicitly free to redistribute, and I included the license/terms link.

@@ -1,0 +1,7 @@
+# Curated medical & humanitarian field manuals. These are freely downloadable official publications;
+# check each publisher's terms before redistributing beyond personal/offline use.
+Official_Guides/Medical/WHO_Surgical_Care_at_the_District_Hospital.pdf|https://iris.who.int/server/api/core/bitstreams/8ece1ef3-1a8f-4003-a0a9-d46c3fa4f748/content
+Official_Guides/Medical/WHO_Medical_Teams_Health_Emergencies_Armed_Conflicts.pdf|https://iris.who.int/server/api/core/bitstreams/4d19fcdf-6c80-44b8-97f2-f4d17d74dc21/content
+Official_Guides/Medical/MSF_Clinical_Guidelines_en.pdf|https://medicalguidelines.msf.org/sites/default/files/2026-05/guideline-170-en.pdf
+Official_Guides/Medical/ICRC_First_Aid_in_an_Emergency.pdf|https://blogs.icrc.org/app/uploads/sites/99/2026/05/First_Aid-EN.pdf
+Official_Guides/Medical/ICRC_War_Surgery_Vol1.pdf|https://www.icrc.org/sites/default/files/external/doc/en/assets/files/other/icrc_002_0973.pdf

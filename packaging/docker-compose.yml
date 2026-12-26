@@ -2,7 +2,7 @@ version: "3.8"
 
 services:
   stefanthepro-eow-library:
-    image: ghcr.io/stefanyasin/eow-library-builder:1.1.0
+    image: ghcr.io/stefanyasin/eow-library-builder:1.2.0
     container_name: stefanthepro-eow-library
     restart: unless-stopped
     ports:
@@ -16,12 +16,30 @@ services:
       - EOW_PORT=8080
       - PYTHONUNBUFFERED=1
       - HF_HUB_DISABLE_TELEMETRY=1
+      - EOW_IMPORT_SOURCE=/import
+      - EOW_RATE_LIMIT=${EOW_RATE_LIMIT:-}
+      - EOW_SCHEDULE=${EOW_SCHEDULE:-}
     user: "1000:1000"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
       interval: 30s
       timeout: 10s
       retries: 3
+
+  kiwix-serve:
+    image: ghcr.io/kiwix/kiwix-serve:4.0.0
+    container_name: stefanthepro-eow-library-kiwix
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    volumes:
+      - /Volume1/DockerAppData/stefanthepro-eow-library/data:/data:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        ZIM_DIR=/data/EOW-Library/Kiwix_ZIM
+        while ! ls "$ZIM_DIR"/*.zim >/dev/null 2>&1; do echo "waiting for ZIM files in $ZIM_DIR ..."; sleep 30; done
+        exec /usr/local/bin/kiwix-serve --port=8080 "$ZIM_DIR"/*.zim
 
 x-app-meta:
   web:

@@ -1,0 +1,5 @@
+# Curated map-reading references from USGS and NRCan-related map guidance.
+# Full topographic map sheets are large and region-specific: add your region's GeoPDF/topo maps through the
+# dashboard Custom URL Queue or your regional source (USGS topoView, NRCan GeoGratis/Atlas of Canada).
+Official_Guides/Maps/USGS_Topographic_Map_Symbols.pdf|https://pubs.usgs.gov/gip/TopographicMapSymbols/topomapsymbols.pdf
+Official_Guides/Maps/USGS_US_Topo_Map_Symbols.pdf|https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/s3fs-public/media/files/US%20Topo%20Map%20Symbols.pdf

@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Shared helpers for EOW toolbox phase scripts.
+# Shared helpers for EOW Library Builder phase scripts.
 
 EOW_ROOT="${EOW_ROOT:-/downloads}"
 STATE_DIR="$EOW_ROOT/_state"
 LOG_DIR="$EOW_ROOT/_logs"
+RATE_LIMIT="${EOW_RATE_LIMIT:-}"
 mkdir -p "$STATE_DIR" "$LOG_DIR"
 
 log() {
@@ -56,7 +57,11 @@ download_url_list() {
       continue
     fi
     log "download: $rel <- $url"
-    if curl -L --fail --retry 5 --retry-delay 5 -C - --create-dirs -A "eow-toolbox/1.0" -o "$dest" "$url"; then
+    local curl_args=(-L --fail --retry 5 --retry-delay 5 -C - --create-dirs -A "eow-library-builder/1.2.0")
+    if [ -n "$RATE_LIMIT" ]; then
+      curl_args+=(--limit-rate "$RATE_LIMIT")
+    fi
+    if curl "${curl_args[@]}" -o "$dest" "$url"; then
       log "ok: $rel ($(stat -c%s "$dest" 2>/dev/null || echo '?') bytes)"
     else
       log "FAILED: $rel ($url)"

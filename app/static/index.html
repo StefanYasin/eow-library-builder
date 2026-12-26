@@ -50,8 +50,12 @@
   .folders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 8px; font-size: 13px; }
   .folders .f { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #1e2d45; }
   .folders .f span:last-child { color: var(--muted); white-space: nowrap; }
-  .banner { border: 1px solid #3b2f14; background: #1b170c; color: #fde8b5; border-radius: 12px; padding: 12px 14px; margin: 12px 0 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner { border: 1px solid #3b2f14; background: #1b170c; color: #fde8b5; border-radius: 12px; padding: 12px 14px; margin: 12px 0 16px; display: flex; flex-direction: column; gap: 6px; }
   .banner strong { color: var(--accent); }
+  .banner-top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .banner .bar { background: #0a101c; border-color: #3b2f14; }
+  .banner .bar > i { background: linear-gradient(90deg, var(--accent), var(--ok)); }
+  .job-progress-head { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: #fde8b5; font-weight: 600; margin-top: 4px; }
   .btn { border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 8px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; transition: filter .15s, border-color .15s; }
   .btn:hover { filter: brightness(1.15); border-color: #3d567a; }
   .btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -70,7 +74,7 @@
   .phase-size { color: var(--muted); font-size: 12px; margin-top: 2px; }
   .phase-desc { color: #c4d1e3; font-size: 13px; min-height: 36px; }
   .phase-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
-  .status { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+  .status { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
   .status.done { color: var(--ok); border-color: #1f5f4b; background: #0d2420; }
   .status.running { color: var(--accent-2); border-color: #1f5872; background: #0c2231; }
   .status.todo { color: var(--muted); }
@@ -93,6 +97,19 @@
   .url-list { margin-top: 10px; display: grid; gap: 6px; font-size: 12.5px; }
   .url-item { display: flex; gap: 10px; justify-content: space-between; border-bottom: 1px dashed #1e2d45; padding: 5px 0; }
   .url-item span:last-child { color: var(--muted); word-break: break-all; text-align: right; }
+  .setting-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; font-size: 13px; }
+  .setting-row label { color: var(--muted); }
+  .update-list { margin-top: 10px; max-height: 230px; overflow: auto; display: grid; gap: 6px; font-size: 12.5px; }
+  .kv-item { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; border-bottom: 1px dashed #1e2d45; padding: 5px 0; }
+  .kv-item .kv-meta { color: var(--muted); font-size: 11.5px; word-break: break-all; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+  .badge.update { color: var(--warn); border-color: #6b551b; background: #241c08; }
+  .badge.missing { color: var(--muted); }
+  .badge.ok { color: var(--ok); border-color: #1f5f4b; background: #0d2420; }
+  .file-list { margin-top: 8px; max-height: 380px; overflow: auto; display: grid; gap: 4px; }
+  .file-item { display: flex; gap: 10px; justify-content: space-between; align-items: center; border-bottom: 1px dashed #1e2d45; padding: 6px 2px; }
+  .file-info { min-width: 0; }
+  .file-name { font-size: 13px; word-break: break-all; }
 </style>
 </head>
 <body>
@@ -134,9 +151,16 @@
   </header>
 
   <div class="banner" id="jobBanner" style="display:none">
-    <span><strong id="jobBannerPhase"></strong> <span id="jobBannerMsg"></span></span>
-    <span style="margin-left:auto"></span>
-    <button class="btn danger small" id="stopBtn" onclick="stopJob()">Stop current job</button>
+    <div class="banner-top">
+      <span><strong id="jobBannerPhase"></strong> <span id="jobBannerMsg"></span></span>
+      <span style="margin-left:auto"></span>
+      <button class="btn danger small" id="stopBtn" onclick="stopJob()">Stop current job</button>
+    </div>
+    <div id="jobProgress" style="display:none">
+      <div class="job-progress-head"><span id="progressPhase"></span><span id="progressPct"></span></div>
+      <div class="bar"><i id="progressBar"></i></div>
+      <div class="progress-lines" id="progressLine" style="color:#fde8b5"></div>
+    </div>
   </div>
 
   <div class="grid" style="margin-bottom:16px">
@@ -174,6 +198,62 @@
 
   <div class="phases" id="phases"></div>
 
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h2>Kiwix Reader &amp; Updates</h2>
+      <p class="sub" style="margin:0 0 10px">Read downloaded ZIMs offline in the bundled Kiwix-serve reader (port 8888), or compare your files against the latest upstream ZIM editions before re-downloading.</p>
+      <div class="row">
+        <button class="btn primary" onclick="openKiwix()">Open Kiwix Library</button>
+        <button class="btn" id="kiwixCheckBtn" onclick="checkKiwixUpdates()">Check for ZIM updates</button>
+      </div>
+      <div class="progress-lines" id="kiwixUrlLine"></div>
+      <div class="update-list" id="kiwixUpdates"><div class="muted" style="margin-top:8px">No update check run yet.</div></div>
+    </div>
+    <div class="card">
+      <h2>Bandwidth &amp; Schedule</h2>
+      <p class="sub" style="margin:0 0 10px">Throttle supported downloaders and keep bulk jobs inside an off-peak window. Times use the container timezone (TZ).</p>
+      <div class="setting-row">
+        <label for="rateLimit">Download limit</label>
+        <input class="input" id="rateLimit" placeholder="e.g. 5M (blank = unlimited)" style="max-width:230px">
+      </div>
+      <div class="setting-row">
+        <label><input type="checkbox" id="scheduleEnabled"> Only download during the off-peak window</label>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <label class="sub">From <input class="input" id="scheduleStart" type="time" value="23:00" style="width:120px"></label>
+        <label class="sub">To <input class="input" id="scheduleEnd" type="time" value="07:00" style="width:120px"></label>
+        <button class="btn primary" id="saveSettingsBtn" onclick="saveSettings()">Save settings</button>
+      </div>
+      <div class="progress-lines" id="settingsState"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="log-head">
+      <h2 style="margin:0">Library Files</h2>
+      <div class="actions">
+        <button class="btn small" onclick="loadFiles(true)">Refresh index</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input class="input" id="fileSearch" placeholder="Search filenames or folders..." oninput="onFileSearch()">
+      <select id="fileFolder" onchange="onFileFilter()"><option value="">All folders</option></select>
+      <select id="fileSort" onchange="onFileFilter()">
+        <option value="path">Sort: path</option>
+        <option value="size">Sort: size</option>
+        <option value="mtime">Sort: newest</option>
+      </select>
+      <button class="btn small" id="fileOrderBtn" onclick="toggleFileOrder()">Asc</button>
+    </div>
+    <div class="progress-lines" id="fileSummary">Loading file index...</div>
+    <div class="file-list" id="fileList"></div>
+    <div class="row" style="margin-top:8px;justify-content:space-between">
+      <button class="btn small" id="filePrev" onclick="pageFiles(-1)">Previous</button>
+      <span class="sub" id="filePage"></span>
+      <button class="btn small" id="fileNext" onclick="pageFiles(1)">Next</button>
+    </div>
+  </div>
+
   <div class="card" style="margin-top:16px">
     <h2>Custom URL Queue</h2>
     <p class="sub" style="margin:0 0 10px">Add any direct file URL (PDF, map, archive) to your offline library. Custom items are downloaded during the <b>60_extras</b> phase into <code>Extras/Custom/</code>.</p>
@@ -206,6 +286,9 @@ let STATE = null;
 let selectedLog = null;
 let TOKEN = localStorage.getItem('eow_token') || '';
 let AUTH_VISIBLE = false;
+let SETTINGS_LOADED = false;
+let FILE_STATE = { q: '', folder: '', offset: 0, limit: 50, sort: 'path', order: 'asc', total: 0 };
+let FILE_TIMER = null;
 
 function showLogin() {
   if (AUTH_VISIBLE) return; AUTH_VISIBLE = true;
@@ -219,6 +302,7 @@ function login() {
   localStorage.setItem('eow_token', TOKEN);
   hideLogin();
   refresh();
+  loadFiles(false);
 }
 function authHeaders(extra) {
   const h = Object.assign({'X-Requested-With': 'EOW-UI'}, extra || {});
@@ -232,6 +316,22 @@ function fmtBytes(n) {
   let i = 0; let v = Number(n);
   while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
   return v.toFixed(v >= 100 ? 0 : (v >= 10 ? 1 : 2)) + ' ' + units[i];
+}
+function fmtRate(n) {
+  if (!n) return '0 B/s';
+  return fmtBytes(n) + '/s';
+}
+function fmtEta(sec) {
+  if (sec === null || sec === undefined) return '-';
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  if (h > 0) return h + 'h ' + m + 'm';
+  if (m > 0) return m + 'm ' + s + 's';
+  return s + 's';
+}
+function fmtTime(ts) {
+  if (!ts) return '-';
+  try { return new Date(ts * 1000).toLocaleString(); } catch (e) { return '-'; }
 }
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -289,6 +389,99 @@ async function addCustomUrl() {
   } catch (e) { if (e.message !== 'Authentication required') alert('Could not add URL: ' + e.message); }
 }
 
+function renderProgress(job) {
+  const p = job.progress;
+  if (!job.running || !p) { $('jobProgress').style.display = 'none'; return; }
+  $('jobProgress').style.display = 'block';
+  $('progressPhase').textContent = 'Phase: ' + (p.phase || job.phase);
+  const hasPct = p.percent !== null && p.percent !== undefined;
+  $('progressPct').textContent = hasPct ? p.percent.toFixed(1) + '%' : 'measuring...';
+  $('progressBar').style.width = hasPct ? Math.min(100, Math.max(0, p.percent)).toFixed(1) + '%' : '0%';
+  const parts = [];
+  if (p.bytes_done !== null && p.bytes_done !== undefined) {
+    parts.push(fmtBytes(p.bytes_done) + (p.bytes_expected ? ' / ' + fmtBytes(p.bytes_expected) : ' collected in phase'));
+  }
+  if (p.bytes_per_sec) parts.push(fmtRate(p.bytes_per_sec));
+  if (p.eta_seconds !== null && p.eta_seconds !== undefined) parts.push('ETA ' + fmtEta(p.eta_seconds));
+  if (p.source) parts.push('source: ' + p.source);
+  $('progressLine').textContent = parts.length ? parts.join(' · ') : 'Waiting for the first progress sample...';
+}
+
+function renderSettings(d) {
+  const s = d.settings || {};
+  if (!SETTINGS_LOADED) {
+    $('rateLimit').value = s.rate_limit || '';
+    $('scheduleEnabled').checked = !!s.schedule_enabled;
+    $('scheduleStart').value = s.schedule_start || '23:00';
+    $('scheduleEnd').value = s.schedule_end || '07:00';
+    SETTINGS_LOADED = true;
+  }
+  let msg = 'Download limit: ' + (s.rate_limit ? s.rate_limit + '/s' : 'unlimited') + '. ';
+  if (s.schedule_enabled) {
+    msg += 'Off-peak window ' + s.schedule_start + '–' + s.schedule_end + ' (' + (d.schedule_active ? 'currently active' : 'currently outside window: new jobs will wait') + ').';
+  } else {
+    msg += 'Schedule off (jobs start immediately).';
+  }
+  $('settingsState').textContent = msg;
+}
+
+async function saveSettings() {
+  const btn = $('saveSettingsBtn');
+  btn.disabled = true;
+  try {
+    const body = {
+      rate_limit: ($('rateLimit').value || '').trim(),
+      schedule_enabled: !!$('scheduleEnabled').checked,
+      schedule_start: ($('scheduleStart').value || '').trim(),
+      schedule_end: ($('scheduleEnd').value || '').trim()
+    };
+    await api('/api/settings', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    SETTINGS_LOADED = false;
+    await refresh();
+  } catch (e) {
+    if (e.message !== 'Authentication required') alert('Could not save settings: ' + e.message);
+  } finally { btn.disabled = false; }
+}
+
+function kiwixBase() {
+  if (STATE && STATE.kiwix_url) return STATE.kiwix_url;
+  return location.protocol + '//' + location.hostname + ':8888';
+}
+function openKiwix() {
+  window.open(kiwixBase(), '_blank', 'noopener');
+}
+function renderKiwixUpdates(d) {
+  const el = $('kiwixUpdates');
+  if (d.error) { el.innerHTML = '<div class="muted">Update check failed: ' + esc(d.error) + '</div>'; return; }
+  const entries = d.entries || [];
+  const head = '<div class="sub" style="margin-bottom:4px">Checked ' + esc(fmtTime(d.checked_at)) + ': ' + (d.updates || 0) + ' update(s), ' + (d.missing || 0) + ' not downloaded, ' + (d.installed || 0) + ' ZIM file(s) on disk.</div>';
+  if (!entries.length) { el.innerHTML = head + '<div class="muted">No upstream targets resolved.</div>'; return; }
+  el.innerHTML = head + entries.map(e => {
+    let badge, meta;
+    if (e.update_available) {
+      badge = '<span class="badge update">Update available</span>';
+      meta = 'Installed: ' + esc(e.installed) + ' → Latest: ' + esc(e.latest);
+    } else if (e.missing) {
+      badge = '<span class="badge missing">Not downloaded</span>';
+      meta = 'Latest: ' + esc(e.latest);
+    } else {
+      badge = '<span class="badge ok">Up to date</span>';
+      meta = esc(e.installed) + (e.installed_size ? ' · ' + fmtBytes(e.installed_size) : '');
+    }
+    return '<div class="kv-item"><div><div>' + esc(e.prefix) + '</div><div class="kv-meta">' + meta + '</div></div>' + badge + '</div>';
+  }).join('');
+}
+async function checkKiwixUpdates() {
+  const btn = $('kiwixCheckBtn');
+  btn.disabled = true; btn.textContent = 'Checking upstream...';
+  try {
+    const d = await api('/api/kiwix/updates?refresh=1');
+    renderKiwixUpdates(d);
+  } catch (e) {
+    if (e.message !== 'Authentication required') $('kiwixUpdates').innerHTML = '<div class="muted">Update check failed: ' + esc(e.message) + '</div>';
+  } finally { btn.disabled = false; btn.textContent = 'Check for ZIM updates'; }
+}
+
 function render() {
   if (!STATE) return;
   const d = STATE;
@@ -296,15 +489,22 @@ function render() {
   $('rootPath').textContent = d.root;
   const job = d.job || {};
   const running = !!job.running;
-  $('jobDot').className = 'dot ' + (running ? 'run' : (job.returncode === 0 ? 'ok' : (job.returncode ? 'bad' : '')));
-  $('jobState').textContent = running ? ('Running ' + job.phase) : (job.returncode !== null && job.returncode !== undefined ? (job.returncode === 0 ? 'Last run OK' : 'Last run failed') : 'Idle');
-  $('jobBanner').style.display = running ? 'flex' : 'none';
-  if (running) {
+  const pending = !!job.pending;
+  const active = running || pending;
+  $('jobDot').className = 'dot ' + (active ? 'run' : (job.returncode === 0 ? 'ok' : (job.returncode ? 'bad' : '')));
+  $('jobState').textContent = pending ? 'Scheduled' : (running ? ('Running ' + (job.phase_actual || job.phase)) : (job.returncode !== null && job.returncode !== undefined ? (job.returncode === 0 ? 'Last run OK' : 'Last run failed') : 'Idle'));
+  $('jobBanner').style.display = active ? 'flex' : 'none';
+  $('stopBtn').textContent = pending ? 'Cancel scheduled job' : 'Stop current job';
+  if (pending) {
+    $('jobBannerPhase').textContent = job.phase;
+    $('jobBannerMsg').textContent = 'is scheduled to start at ' + fmtTime(job.scheduled_for) + ' (outside the configured off-peak window).';
+  } else if (running) {
     $('jobBannerPhase').textContent = job.phase;
     $('jobBannerMsg').textContent = 'is running in the background. You can close this browser tab — the download continues.';
   }
-  $('btnAll').disabled = running;
-  $('btnEverything').disabled = running;
+  renderProgress(job);
+  $('btnAll').disabled = active;
+  $('btnEverything').disabled = active;
 
   if (d.disk) {
     $('usedBig').textContent = fmtBytes(d.disk.used);
@@ -322,8 +522,10 @@ function render() {
 
   const phasesEl = $('phases');
   const phaseStatus = (p) => {
-    if (job.running && job.phase === p.id) return {cls:'running', label:'Running'};
-    if (job.running && (job.phase === 'all' || job.phase === 'everything') && p.id !== '11_kiwix_wikipedia_maxi') return {cls:'todo', label: p.done_at ? 'Done' : 'Queued'};
+    if (running && (job.phase === p.id || job.phase_actual === p.id)) return {cls:'running', label:'Running'};
+    if (pending && job.phase === p.id) return {cls:'running', label:'Scheduled'};
+    if (running && (job.phase === 'all' || job.phase === 'everything')) return {cls:'todo', label: p.done_at ? 'Done' : 'Queued'};
+    if (pending && (job.phase === 'all' || job.phase === 'everything')) return {cls:'todo', label: p.done_at ? 'Done' : 'Queued'};
     if (p.done_at) return {cls:'done', label:'Done'};
     if (job.phase === p.id && job.returncode !== null && job.returncode !== undefined) return {cls:'failed', label:'Failed'};
     return {cls:'todo', label:'Not downloaded'};
@@ -332,7 +534,7 @@ function render() {
     const st = phaseStatus(p);
     const doneCls = p.done_at ? 'done' : '';
     const runCls = st.cls === 'running' ? 'running' : '';
-    const disabled = running ? 'disabled' : '';
+    const disabled = active ? 'disabled' : '';
     const runLabel = p.done_at ? 'Re-run (force)' : 'Run phase';
     const runAttr = p.done_at ? `runPhase('${p.id}', true)` : `runPhase('${p.id}', false)`;
     const doneText = p.done_at ? `<span class="sub" title="Completed at ${esc(p.done_at)}">completed</span>` : '';
@@ -352,12 +554,10 @@ function render() {
     </div>`;
   }).join('');
 
-  // custom URLs
   const urls = d.custom_urls || [];
   $('customUrls').innerHTML = urls.length ? urls.map(u =>
     `<div class="url-item"><span>${esc(u.path)}</span><span>${esc(u.url)}</span></div>`).join('') : '<div class="muted">No custom URLs queued yet.</div>';
 
-  // log selector
   const sel = $('logSelect');
   const logs = d.logs || [];
   const want = selectedLog || d.active_log;
@@ -366,7 +566,9 @@ function render() {
     sel.innerHTML = logs.length ? logs.map(l => `<option value="${esc(l.name)}" ${l.name === want ? 'selected' : ''}>${esc(l.name)} (${fmtBytes(l.size)})</option>`).join('') : '<option value="">(no logs yet)</option>';
   }
   if (!selectedLog) $('logView').textContent = d.log_tail || 'No log output yet. Run a phase to see live progress here.';
-  $('footerState').textContent = running ? 'Job active' : 'Ready';
+  $('footerState').textContent = active ? 'Job active' : 'Ready';
+  $('kiwixUrlLine').textContent = 'Reader URL: ' + kiwixBase();
+  renderSettings(d);
 }
 
 async function refresh() {
@@ -391,6 +593,76 @@ async function refreshLog() {
     const el = $('logView'); el.scrollTop = el.scrollHeight;
   } catch (e) {}
 }
+
+function onFileSearch() {
+  clearTimeout(FILE_TIMER);
+  FILE_TIMER = setTimeout(() => { FILE_STATE.q = ($('fileSearch').value || '').trim(); FILE_STATE.offset = 0; loadFiles(false); }, 250);
+}
+function onFileFilter() {
+  FILE_STATE.folder = $('fileFolder').value || '';
+  FILE_STATE.sort = $('fileSort').value || 'path';
+  FILE_STATE.offset = 0;
+  loadFiles(false);
+}
+function toggleFileOrder() {
+  FILE_STATE.order = FILE_STATE.order === 'asc' ? 'desc' : 'asc';
+  $('fileOrderBtn').textContent = FILE_STATE.order === 'asc' ? 'Asc' : 'Desc';
+  FILE_STATE.offset = 0;
+  loadFiles(false);
+}
+function pageFiles(delta) {
+  const next = FILE_STATE.offset + delta * FILE_STATE.limit;
+  if (next < 0) return;
+  FILE_STATE.offset = next;
+  loadFiles(false);
+}
+const PREVIEW_EXTS = ['pdf','txt','md','csv','json','jpg','jpeg','png','gif','webp'];
+async function loadFiles(force) {
+  try {
+    const params = new URLSearchParams({
+      q: FILE_STATE.q, folder: FILE_STATE.folder, offset: String(FILE_STATE.offset),
+      limit: String(FILE_STATE.limit), sort: FILE_STATE.sort, order: FILE_STATE.order
+    });
+    if (force) params.set('refresh', '1');
+    const d = await api('/api/files?' + params.toString());
+    FILE_STATE.total = d.total || 0;
+    const folderSel = $('fileFolder');
+    const currentFolder = FILE_STATE.folder;
+    folderSel.innerHTML = '<option value="">All folders</option>' + (d.folders || []).map(f =>
+      `<option value="${esc(f.name)}" ${f.name === currentFolder ? 'selected' : ''}>${esc(f.name)} (${f.files})</option>`).join('');
+    const files = d.files || [];
+    $('fileSummary').textContent = 'Showing ' + (files.length ? (d.offset + 1) + '–' + (d.offset + files.length) : '0') + ' of ' + d.total.toLocaleString() + ' matching files · ' + fmtBytes(d.total_bytes) + ' in ' + d.total_files.toLocaleString() + ' indexed files' + (d.folders && d.folders.length ? '' : '');
+    $('fileList').innerHTML = files.length ? files.map(f => {
+      const ext = (f.path.split('.').pop() || '').toLowerCase();
+      const openBtn = PREVIEW_EXTS.includes(ext) ? `<button class="btn small" data-path="${esc(f.path)}" onclick="fileAction('open', this.dataset.path)">Open</button>` : '';
+      return `<div class="file-item"><div class="file-info"><div class="file-name">${esc(f.path)}</div><div class="sub">${fmtBytes(f.size)} · ${esc(fmtTime(f.mtime))}</div></div><div class="actions">${openBtn}<button class="btn small" data-path="${esc(f.path)}" onclick="fileAction('download', this.dataset.path)">Download</button></div></div>`;
+    }).join('') : '<div class="muted">No files match this search yet.</div>';
+    $('filePage').textContent = d.total ? ('Page ' + (Math.floor(d.offset / d.limit) + 1) + ' of ' + Math.max(1, Math.ceil(d.total / d.limit))) : '';
+    $('filePrev').disabled = d.offset <= 0;
+    $('fileNext').disabled = d.offset + d.limit >= d.total;
+  } catch (e) {
+    if (e.message !== 'Authentication required') $('fileSummary').textContent = 'Could not load files: ' + e.message;
+  }
+}
+async function fileAction(action, path) {
+  try {
+    const r = await fetch('/api/file?path=' + encodeURIComponent(path), { headers: authHeaders() });
+    if (r.status === 401) { showLogin(); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    if (action === 'open') {
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } else {
+      const a = document.createElement('a');
+      a.href = url; a.download = path.split('/').pop() || 'download';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+  } catch (e) { alert('File request failed: ' + e.message); }
+}
+
 setInterval(async () => {
   await refresh();
   if (STATE && STATE.job && STATE.job.running) {
@@ -410,6 +682,7 @@ setInterval(async () => {
 }, 2000);
 refresh();
 refreshLog();
+loadFiles(false);
 </script>
 </body>
 </html>

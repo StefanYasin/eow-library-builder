@@ -1,0 +1,210 @@
+openapi: 3.0.3
+info:
+  title: EOW Library Builder API
+  version: 1.2.0
+  description: >
+    Local REST API for the EOW Library Builder dashboard. All /api endpoints require the
+    X-EOW-Token header (or token query parameter); POST endpoints also require
+    X-Requested-With: EOW-UI and same-origin when Origin is sent.
+  license:
+    name: MIT
+    url: https://github.com/StefanYasin/eow-library-builder/blob/main/LICENSE
+servers:
+  - url: http://localhost:8787
+security:
+  - TokenAuth: []
+paths:
+  /health:
+    get:
+      summary: Public health probe
+      security: []
+      responses:
+        "200":
+          description: App is running
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok: { type: boolean }
+                  app: { type: string }
+                  version: { type: string }
+  /api/status:
+    get:
+      summary: Dashboard status payload
+      responses:
+        "200":
+          description: Current status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  app: { type: string }
+                  version: { type: string }
+                  root: { type: string }
+                  disk:
+                    type: object
+                    nullable: true
+                  job:
+                    type: object
+                  phases:
+                    type: array
+                    items: { type: object }
+                  folders:
+                    type: array
+                    items: { type: object }
+                  settings:
+                    type: object
+                  schedule_active: { type: boolean }
+                  kiwix_url: { type: string }
+        "401":
+          description: Auth required
+  /api/run:
+    post:
+      summary: Start a phase or batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phase]
+              properties:
+                phase: { type: string }
+                force: { type: boolean, default: false }
+                allow_low_space: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Job started or scheduled
+        "400":
+          description: Unknown phase
+        "409":
+          description: Busy or low disk space
+  /api/stop:
+    post:
+      summary: Stop the active job or cancel a scheduled job
+      responses:
+        "200":
+          description: Stop result
+  /api/log:
+    get:
+      summary: Tail a log file
+      parameters:
+        - name: file
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Log text
+          content:
+            text/plain:
+              schema: { type: string }
+        "400":
+          description: Invalid log name
+        "404":
+          description: Log not found
+  /api/logs:
+    get:
+      summary: List recent logs
+      responses:
+        "200":
+          description: Log metadata list
+  /api/urls:
+    get:
+      summary: List custom URL queue
+      responses:
+        "200":
+          description: Queue entries
+    post:
+      summary: Add a custom URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string }
+                filename: { type: string }
+      responses:
+        "200":
+          description: Added or duplicate entry
+        "400":
+          description: Validation error
+  /api/settings:
+    get:
+      summary: Get bandwidth and schedule settings
+      responses:
+        "200":
+          description: Settings
+    post:
+      summary: Update bandwidth and schedule settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rate_limit: { type: string, example: "5M" }
+                schedule_enabled: { type: boolean }
+                schedule_start: { type: string, example: "23:00" }
+                schedule_end: { type: string, example: "07:00" }
+      responses:
+        "200":
+          description: Saved settings
+        "400":
+          description: Validation error
+  /api/files:
+    get:
+      summary: Search and paginate the library file index
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: folder, in: query, schema: { type: string } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 100 } }
+        - { name: sort, in: query, schema: { type: string, enum: [path, size, mtime], default: path } }
+        - { name: order, in: query, schema: { type: string, enum: [asc, desc], default: asc } }
+        - { name: refresh, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Matching files and folder counts
+        "400":
+          description: Invalid pagination parameters
+  /api/file:
+    get:
+      summary: Download or preview a library file
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: File bytes
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        "400":
+          description: Invalid or blocked path
+        "401":
+          description: Auth required
+        "404":
+          description: File not found
+  /api/kiwix/updates:
+    get:
+      summary: Compare installed ZIM files with latest upstream editions
+      parameters:
+        - { name: refresh, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Update report
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: X-EOW-Token

@@ -3,5 +3,12 @@ __pycache__/
 data/
 dist/
 .env
+.venv/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+node_modules/
 .DS_Store
 Thumbs.db

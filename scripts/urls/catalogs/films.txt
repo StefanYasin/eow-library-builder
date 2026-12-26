@@ -1,0 +1,5 @@
+# Curated public-domain films from the Internet Archive Prelinger collection.
+Extras/Public_Domain_Films/Duck_and_Cover_1951.mp4|https://archive.org/download/DuckandC1951/DuckandC1951.mp4
+Extras/Public_Domain_Films/Survival_Under_Atomic_Attack_1951.mp4|https://archive.org/download/Survival1951/Survival1951.mp4
+Extras/Public_Domain_Films/About_Bananas_1935.mp4|https://archive.org/download/AboutBan1935/AboutBan1935.mp4
+Extras/Public_Domain_Films/Eat_for_Health_1954.mp4|https://archive.org/download/EatforHe1954/EatforHe1954.mp4

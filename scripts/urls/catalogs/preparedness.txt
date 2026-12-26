@@ -1,0 +1,5 @@
+# Curated preparedness & citizen-readiness guides (public-domain / freely distributable government & Red Cross material).
+# Format: <relative_path_inside_library>|<https url>
+Official_Guides/Preparedness/Are_You_Ready_FEMA_P-2064_en.pdf|https://www.ready.gov/sites/default/files/2021-11/are-you-ready-guide.pdf
+Official_Guides/Preparedness/Are_You_Ready_FEMA_P-2064_es.pdf|https://www.ready.gov/sites/default/files/2021-11/are-you-ready-guide_spanish.pdf
+Official_Guides/Preparedness/Canadian_Red_Cross_Be_Ready_Pocket_Guide.pdf|https://cdn.redcross.ca/prodmedia/crc/azure/how-we-help/emergencies-disasters/beready%20-%20emergency%20preparedness%20and%20recovery/be-ready-pocket-guide-en.pdf

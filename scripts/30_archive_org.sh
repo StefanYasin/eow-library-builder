@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC1091  # lib.sh is mounted at /scripts inside the container
 set -euo pipefail
 source /scripts/lib.sh
 ensure_dirs
@@ -20,8 +21,13 @@ while IFS='|' read -r item subdir; do
   mkdir -p "$dest"
   url="https://archive.org/download/$item/"
   log "Archive.org item: $item -> $dest"
-  if wget -c -r -np -nH --cut-dirs=1 --reject "index.html*,*.torrent,*.xml,_*.sqlite" \
-       --user-agent="eow-toolbox/1.0" --tries=5 --timeout=30 -P "$dest" "$url"; then
+  wget_args=(-c -r -np -nH --cut-dirs=1 --reject "index.html*,*.torrent,*.xml,_*.sqlite" \
+    --user-agent="eow-library-builder/1.2.0" --tries=5 --timeout=30 -P "$dest")
+  if [ -n "$RATE_LIMIT" ]; then
+    rate_lc="$(printf '%s' "$RATE_LIMIT" | tr 'KMG' 'kmg')"
+    wget_args+=(--limit-rate="$rate_lc")
+  fi
+  if wget "${wget_args[@]}" "$url"; then
     log "ok: $item"
   else
     log "FAILED: $item (rerun to resume)"

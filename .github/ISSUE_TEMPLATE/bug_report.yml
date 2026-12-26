@@ -1,0 +1,59 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve EOW Library Builder. **Do not include secrets, access tokens, private URLs, or personal paths.**
+        For security vulnerabilities, use GitHub Security Advisories instead of a public issue.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: Installation
+      options:
+        - TerraMaster TOS 7 package
+        - Docker Compose (GHCR image)
+        - Docker Compose (local build)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include exact error messages and what you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open dashboard
+        2. Start phase ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log tail (redact tokens/paths)
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I removed secrets, tokens, and private information from this report.
+          required: true
+        - label: I searched existing issues first.
+          required: true
