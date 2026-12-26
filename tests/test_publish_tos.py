@@ -171,6 +171,26 @@ def test_cmd_submit_failed_task_reports_step_advice(capsys):
     assert "bad json" in out and "fix config.ini" in out
 
 
+def test_cmd_submit_rejects_long_comments_before_api_call():
+    def handler(req):
+        raise AssertionError("must not call API for overlong comments")
+
+    api = pt.Api("tok", base_url="https://api.example", opener=FakeOpener(handler))
+
+    class Args:
+        app = "app"
+        tag = "1.2.0"
+        url = "https://github.com/x/y/releases/download/v1.2.0/pkg.tar.gz"
+        comments = "x" * 501
+        attachment = None
+        allow_mismatch = False
+        dry_run = False
+        poll_interval = 0
+
+    with pytest.raises(ValueError, match="500 characters"):
+        pt.cmd_submit(api, Args())
+
+
 def test_withdraw_checks_status_first():
     calls = []
 

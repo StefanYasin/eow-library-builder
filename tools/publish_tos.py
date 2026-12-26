@@ -237,6 +237,8 @@ def cmd_reviews(api, args):
 def cmd_submit(api, args):
     if not args.tag or not args.url:
         raise ValueError("--tag and --url are required")
+    if args.comments and len(args.comments) > 500:
+        raise ValueError(f"--comments must be at most 500 characters (got {len(args.comments)})")
     if args.dry_run:
         print(f"DRY RUN: would submit tag={args.tag} url={args.url} app={args.app}")
         return 0

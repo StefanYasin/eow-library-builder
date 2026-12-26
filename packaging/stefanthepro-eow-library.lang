@@ -2,180 +2,180 @@
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [zh-hk]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [en-us]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [ko-kr]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [ja-jp]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [de-de]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [fr-fr]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [it-it]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [es-es]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [hu-hu]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [pl-pl]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [tr-tr]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [ru-ru]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [pt-pt]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [cs-cz]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [da-dk]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [nl-nl]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [nb-no]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [sv-se]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [el-gr]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [ro-ro]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [th-th]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [vi-vn]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [id-id]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [ar-sa]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
 
 [he-il]
 name = "EOW Library Builder"
 auth = "StefanThePro"
 descript = "Build and maintain your own resilient offline library on TerraMaster NAS. Phased downloads for Kiwix ZIMs, Survivor Library, CD3WD, official manuals, maps, and more, with a clean browser dashboard."
-release_note = "1.1.0 - Security, custom URL queue, and reliability improvements."
+release_note = "1.2.0 - Kiwix reader sidecar, file browser, progress and schedule controls, curated catalogs, and signed releases."
 important = "Requires DockerEngine to be installed and enabled from the TOS App Center. Downloads run directly on the NAS and are resumable."
