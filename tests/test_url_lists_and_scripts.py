@@ -100,7 +100,7 @@ def test_import_script_and_rate_limit_hooks():
 
 
 def test_version_strings_are_consistent():
-    version = "1.2.0"
+    version = "1.2.1"
     assert f'APP_VERSION = "{version}"' in (ROOT / "app" / "server.py").read_text(encoding="utf-8")
     assert f'"version": "{version}"' in (ROOT / "packaging" / "config.ini").read_text(encoding="utf-8")
     for rel in ("docker-compose.yml", "packaging/docker-compose.yml"):

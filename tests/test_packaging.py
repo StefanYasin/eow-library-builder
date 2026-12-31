@@ -18,7 +18,7 @@ def test_x86_package_validates_and_builds(tmp_path):
     assert errors == []
     assert cfg["id"] == "stefanthepro-eow-library"
     assert cfg["platform"] == "x86_64"
-    assert cfg["version"] == "1.2.0"
+    assert cfg["version"] == "1.2.1"
     res = bp.build(dist_dir=str(tmp_path))
     out = pathlib.Path(res["path"])
     assert out.name == "stefanthepro-eow-library.tar.gz"
@@ -31,10 +31,12 @@ def test_x86_package_validates_and_builds(tmp_path):
         assert sorted(names) == sorted(["config.ini", "stefanthepro-eow-library.lang",
                                         "stefanthepro-eow-library.svg", "docker-compose.yml"])
         config = json.loads(tf.extractfile("config.ini").read().decode("utf-8"))
-        assert config["version"] == "1.2.0" and config["platform"] == "x86_64"
+        assert config["version"] == "1.2.1" and config["platform"] == "x86_64"
         compose = tf.extractfile("docker-compose.yml").read().decode("utf-8")
-        assert "ghcr.io/stefanyasin/eow-library-builder:1.2.0" in compose
-        assert "ghcr.io/kiwix/kiwix-serve:4.0.0" in compose
+        assert "stefanyasin/eow-library-builder:1.2.1" in compose
+        assert "ghcr.io" not in compose and "quay.io" not in compose
+        assert "kiwix-serve" not in compose
+        assert "${" not in compose
         assert tf.extractfile("stefanthepro-eow-library.lang").read().count(b"[en-us]") == 1
         assert b"viewBox" in tf.extractfile("stefanthepro-eow-library.svg").read()
     # byte-for-byte reproducible builds
@@ -59,7 +61,7 @@ def test_aarch64_variant_package_builds(tmp_path):
         compose = tf.extractfile("docker-compose.yml").read().decode("utf-8")
         assert f"container_name: {app_id}" in compose
         assert f"/Volume1/DockerAppData/{app_id}/data:/data" in compose
-        assert "stefanthepro-eow-library" not in compose.replace(app_id, "").replace(f"{app_id}-kiwix", "")
+        assert "stefanthepro-eow-library" not in compose.replace(app_id, "")
 
 
 def test_invalid_icon_is_rejected(tmp_path):
@@ -79,21 +81,22 @@ def test_compose_files_parse_and_are_pinned():
         doc = yaml.safe_load((ROOT / rel).read_text(encoding="utf-8"))
         assert "services" in doc
         services = doc["services"]
-        app = [s for s in services.values() if "eow-library-builder" in s["image"]]
-        kiwix = [s for s in services.values() if "kiwix-serve" in s["image"]]
-        assert len(app) == 1 and len(kiwix) == 1
-        assert app[0]["image"].endswith(":1.2.0")
-        assert kiwix[0]["image"].endswith(":4.0.0")
-        assert "latest" not in app[0]["image"] and "latest" not in kiwix[0]["image"]
-        assert app[0]["user"] == "1000:1000"
-        assert any("8787:8080" in str(p) for p in app[0]["ports"])
-        assert any("8888:8080" in str(p) for p in kiwix[0]["ports"])
-        assert "healthcheck" in app[0]
+        assert len(services) == 1
+        app = next(iter(services.values()))
+        assert "eow-library-builder:1.2.1" in app["image"]
+        assert "latest" not in app["image"]
+        assert app["user"] == "1000:1000"
+        assert any("8787:8080" in str(p) for p in app["ports"])
+        assert any("8888:8081" in str(p) for p in app["ports"])
+        assert "healthcheck" in app
     root_doc = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
-    assert root_doc["services"]["kiwix-serve"]["volumes"] == ["./data:/data:ro"]
+    root_app = next(iter(root_doc["services"].values()))
+    assert root_app["volumes"] == ["./data:/data", "./import:/import:ro"]
     t = yaml.safe_load((ROOT / "packaging" / "docker-compose.yml").read_text(encoding="utf-8"))
     assert t["x-app-meta"]["web"]["port"] == 8787
-    assert "/Volume1/DockerAppData/stefanthepro-eow-library/data:/data:ro" in t["services"]["kiwix-serve"]["volumes"]
+    pkg_app = next(iter(t["services"].values()))
+    assert pkg_app["image"].startswith("stefanyasin/")
+    assert "/Volume1/DockerAppData/stefanthepro-eow-library/data:/data" in pkg_app["volumes"]
 
 
 def test_dockerfile_standards():
@@ -103,9 +106,14 @@ def test_dockerfile_standards():
     assert "/health" in text
     assert "org.opencontainers.image.source" in text
     assert "org.opencontainers.image.license" in text
+    assert "kiwix-tools" in text
     assert "USER root" not in text.split("USER 1000:1000")[1]
     # no secrets in Dockerfile
     assert not re.search(r"(?i)(api[_-]?key|token|password)\s*=", text.replace("PYTHONUNBUFFERED=1", ""))
+    # bundled kiwix-serve supervisor entrypoint
+    entry = (ROOT / "scripts" / "entrypoint.sh").read_text(encoding="utf-8")
+    assert "kiwix-serve" in entry and "exec python3 /app/server.py" in entry
+    assert 'CMD ["/scripts/entrypoint.sh"]' in text
 
 
 def test_lang_file_contains_platform_required_sections():

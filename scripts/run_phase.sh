@@ -37,11 +37,15 @@ run_one() {
   stamp="$(date -u +%Y%m%d_%H%M%S)"
   logfile="$LOG_DIR/${name}_${stamp}.log"
   log "START $name -> $logfile"
-  if bash "/scripts/$script" >"$logfile" 2>&1; then
+  local rc
+  set +e
+  bash "/scripts/$script" 2>&1 | tee "$logfile"
+  rc="${PIPESTATUS[0]}"
+  set -e
+  if [ "$rc" -eq 0 ]; then
     mark_done "$name"
     log "DONE $name"
   else
-    local rc=$?
     log "FAILED $name rc=$rc (see $logfile; rerun to resume)"
     return "$rc"
   fi

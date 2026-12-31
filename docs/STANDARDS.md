@@ -34,7 +34,8 @@ claim to something you can inspect or verify.
 | Secrets | No tokens/keys in repo or image; `TDP_API_TOKEN` env only for publishing helper; generated dashboard token stored 0600 | `tools/publish_tos.py`, `app/server.py` |
 | Privacy | No telemetry, analytics, CDNs, or cloud accounts; UI loads zero external assets | `app/static/index.html` |
 | Community health | Code of Conduct 2.1, Governance, Support, Security policy, issue/PR templates, Citation | [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md), [GOVERNANCE.md](../GOVERNANCE.md), [SUPPORT.md](../SUPPORT.md), [SECURITY.md](../SECURITY.md), [CITATION.cff](../CITATION.cff) |
-| TerraMaster packaging | Validated against platform parse checks: required files, JSON config, 26-language set covering all 14 required locales, safe SVG icon | [packaging/build_package.py](../packaging/build_package.py) |
+| TerraMaster packaging | TOS 7 Chapter 9 checks: 4 packaged files, JSON config, 26-language set covering all 14 required locales, safe SVG icon, exactly one non-root service with a healthcheck, literal env values, Docker Hub image pinned to the app version (no ghcr/quay/privileged/host network in the TOS compose) | [packaging/build_package.py](../packaging/build_package.py), [packaging/docker-compose.yml](../packaging/docker-compose.yml) |
+| Docker Hub mirror | Optional multi-arch manifest mirror (`dockerhub-mirror.yml`) publishes the verified GHCR image to Docker Hub for TOS installation; byte-identical manifest, no rebuild | [.github/workflows/dockerhub-mirror.yml](../.github/workflows/dockerhub-mirror.yml) |
 
 ## Verify a release yourself
 
@@ -54,20 +55,20 @@ cosign verify-blob stefanthepro-eow-library.tar.gz \
   --certificate-identity-regexp 'https://github.com/StefanYasin/eow-library-builder/.github/workflows/.*'
 
 # 4. Keyless Sigstore signature on the container image
-cosign verify ghcr.io/stefanyasin/eow-library-builder:1.2.0 \
+cosign verify ghcr.io/stefanyasin/eow-library-builder:1.2.1 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity-regexp 'https://github.com/StefanYasin/eow-library-builder/.github/workflows/.*'
 
 # 5. Reproducible TOS package
 python packaging/build_package.py
 diff <(cut -d' ' -f1 dist/stefanthepro-eow-library.tar.gz.sha256) \
-     <(cut -d' ' -f1 <(curl -fsSL https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.0/stefanthepro-eow-library.tar.gz.sha256))
+     <(cut -d' ' -f1 <(curl -fsSL https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.1/stefanthepro-eow-library.tar.gz.sha256))
 ```
 
 The container image is published with BuildKit provenance and SBOM attestations; inspect them with:
 
 ```bash
-docker buildx imagetools inspect ghcr.io/stefanyasin/eow-library-builder:1.2.0
+docker buildx imagetools inspect ghcr.io/stefanyasin/eow-library-builder:1.2.1
 ```
 
 ## OpenSSF guidance

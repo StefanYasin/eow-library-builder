@@ -6,11 +6,11 @@ TDP_API_TOKEN environment variable and is never written to disk.
 
 Examples:
   TDP_API_TOKEN=... python tools/publish_tos.py status
-  TDP_API_TOKEN=... python tools/publish_tos.py submit --tag 1.2.0 \
-      --url https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.0/stefanthepro-eow-library.tar.gz \
+  TDP_API_TOKEN=... python tools/publish_tos.py submit --tag 1.2.1 \
+      --url https://github.com/StefanYasin/eow-library-builder/releases/download/v1.2.1/stefanthepro-eow-library.tar.gz \
       --comments "Release notes for reviewers"
   TDP_API_TOKEN=... python tools/publish_tos.py reviews --version-id <uuid>
-  TDP_API_TOKEN=... python tools/publish_tos.py withdraw --version-id <uuid> --comments "Superseded by 1.2.0"
+  TDP_API_TOKEN=... python tools/publish_tos.py withdraw --version-id <uuid> --comments "Superseded by 1.2.1"
 """
 import argparse
 import json
@@ -23,7 +23,7 @@ import uuid
 
 DEFAULT_BASE_URL = "https://api-developer.terra-master.com"
 DEFAULT_APP_UUID = "1cd915cf-09ed-48d8-b45c-8e8bbb1244a1"
-USER_AGENT = "eow-publish-tos/1.2.0"
+USER_AGENT = "eow-publish-tos/1.2.1"
 VERSION_STATUS = {
     0: "Reviewing", 1: "Pending publish", 2: "Published", 3: "Rejected", 4: "Withdrawn",
     5: "Takedown pending", 6: "Taken down", 7: "Force-taken-down", 8: "Awaiting materials",

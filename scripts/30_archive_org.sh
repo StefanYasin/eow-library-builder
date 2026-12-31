@@ -22,7 +22,7 @@ while IFS='|' read -r item subdir; do
   url="https://archive.org/download/$item/"
   log "Archive.org item: $item -> $dest"
   wget_args=(-c -r -np -nH --cut-dirs=1 --reject "index.html*,*.torrent,*.xml,_*.sqlite" \
-    --user-agent="eow-library-builder/1.2.0" --tries=5 --timeout=30 -P "$dest")
+    --user-agent="eow-library-builder/1.2.1" --tries=5 --timeout=30 -P "$dest")
   if [ -n "$RATE_LIMIT" ]; then
     rate_lc="$(printf '%s' "$RATE_LIMIT" | tr 'KMG' 'kmg')"
     wget_args+=(--limit-rate="$rate_lc")

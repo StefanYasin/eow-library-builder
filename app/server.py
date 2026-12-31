@@ -21,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 APP_NAME = "EOW Library Builder"
-APP_VERSION = "1.2.0"
+APP_VERSION = "1.2.1"
 EOW_ROOT = os.environ.get("EOW_ROOT", "/data/EOW-Library")
 SCRIPTS_DIR = os.environ.get("EOW_SCRIPTS_DIR", "/scripts")
 STATE_DIR = os.path.join(EOW_ROOT, "_state")
@@ -620,6 +620,17 @@ def detect_actual_phase(log_tail, top_phase):
     return actual if actual in PHASE_IDS else top_phase
 
 
+def progress_log_segment(log_tail, actual_phase):
+    """Use only log output after the current phase's START marker so stale hints
+    from an earlier phase in the same batch are never shown as current progress."""
+    text = log_tail or ""
+    marker = f"START {actual_phase} ->"
+    idx = text.rfind(marker)
+    if idx >= 0:
+        return text[idx + len(marker):]
+    return text
+
+
 def compute_progress(actual_phase, baseline_bytes, samples, total_bytes, log_tail, now):
     hint = parse_log_progress(log_tail)
     growth = max(0, int(total_bytes) - int(baseline_bytes or 0))
@@ -731,7 +742,8 @@ def status_payload():
                 baseline = JOB.get("phase_baseline_bytes")
                 if baseline is None:
                     baseline = stats["total_bytes"]
-                job["progress"] = compute_progress(actual, baseline, list(samples), stats["total_bytes"], log_tail, now)
+                job["progress"] = compute_progress(actual, baseline, list(samples), stats["total_bytes"],
+                                                   progress_log_segment(log_tail, actual), now)
                 job["phase_actual"] = actual
     settings = load_settings()
     return {

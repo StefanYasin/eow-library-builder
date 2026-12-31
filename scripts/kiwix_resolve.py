@@ -16,7 +16,7 @@ import time
 import urllib.request
 
 BASE = "https://download.kiwix.org/zim/"
-UA = {"User-Agent": "eow-library-builder/1.2.0"}
+UA = {"User-Agent": "eow-library-builder/1.2.1"}
 
 # (prefix, directory, group, required)
 TARGETS = [

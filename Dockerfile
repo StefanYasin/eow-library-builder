@@ -1,6 +1,6 @@
 FROM python:3.12-slim-bookworm
 
-ARG APP_VERSION=1.2.0
+ARG APP_VERSION=1.2.1
 LABEL org.opencontainers.image.title="EOW Library Builder" \
       org.opencontainers.image.description="Self-hosted resilient offline library builder for NAS and Docker" \
       org.opencontainers.image.version="${APP_VERSION}" \
@@ -17,10 +17,11 @@ ENV DEBIAN_FRONTEND=noninteractive \
     EOW_SCRIPTS_DIR=/scripts \
     EOW_HOST=0.0.0.0 \
     EOW_PORT=8080 \
+    EOW_KIWIX_PORT=8081 \
     HF_HUB_DISABLE_TELEMETRY=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      aria2 ca-certificates curl wget file jq unzip p7zip-full rsync tmux procps git rclone \
+      aria2 ca-certificates curl wget file jq unzip p7zip-full rsync tmux procps git rclone kiwix-tools \
     && rm -rf /var/lib/apt/lists/* \
     && pip install --no-cache-dir -U "huggingface_hub[cli]" internetarchive \
     && groupadd -g 1000 eow \
@@ -42,4 +43,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=10s --start-period=20s --retries=3 \
   CMD curl -fsS http://127.0.0.1:8080/health || exit 1
 
-CMD ["python3", "/app/server.py"]
+CMD ["/scripts/entrypoint.sh"]

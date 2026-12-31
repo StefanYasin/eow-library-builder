@@ -1,11 +1,11 @@
-cff-version: 1.2.0
+cff-version: 1.2.1
 message: "If you reference EOW Library Builder in research, teaching, or documentation, please cite it as below."
 title: "EOW Library Builder"
 abstract: "Self-hosted, phased offline-library builder and manager for NAS and Docker, packaging public-domain and openly licensed knowledge collections with a dependency-free dashboard."
 type: software
 license: MIT
 repository-code: "https://github.com/StefanYasin/eow-library-builder"
-version: 1.2.0
+version: 1.2.1
 date-released: 2026-12-26
 authors:
   - name: "StefanThePro"

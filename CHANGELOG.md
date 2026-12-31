@@ -4,6 +4,26 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1 - 2026-12-30
+
+Reliability, observability, and TerraMaster compliance follow-up to 1.2.0.
+
+### Changed
+- `kiwix-serve` is now bundled in the application image from the Debian `kiwix-tools` package and
+  supervised by `scripts/entrypoint.sh`; it starts once ZIM files exist and reloads when they
+  change. The TOS package is a single non-root service with a healthcheck, and its image comes
+  from Docker Hub (`stefanyasin/eow-library-builder`) as required by the TOS 7 Docker review
+  rules. The TOS compose uses only literal environment values and publishes the reader on
+  host port `8888` (container port `8081`).
+
+### Fixed
+- Phase output is mirrored to the top-level job log with `tee` so the dashboard's live log
+  tail and progress/ETA hints update while a phase is still running, not only after it ends.
+- Progress hints are read only from the current phase's log segment, so a stale `aria2`/`tqdm`
+  ETA from an earlier phase in the same batch is never shown as current progress.
+- `tools/publish_tos.py submit --sha256` verifies the parsed `file_hash` against the published
+  checksum before confirming a TerraMaster version.
+
 ## 1.2.0 - 2026-12-26
 
 Community, observability, and trust release.

@@ -225,6 +225,12 @@ def test_progress_helpers(srv):
     assert srv.detect_actual_phase(log, "all") == "10_kiwix_essentials"
     assert srv.detect_actual_phase("", "all") == "all"
     assert srv.detect_actual_phase("", "90_verify") == "90_verify"
+    old_hint = "[#abc 9GiB/10GiB(90%) CN:4 DL:1MiB ETA:10m]\n"
+    new_log = old_hint + "START 20_survivor_library -> /logs/20.log\nplain line\n"
+    seg = srv.progress_log_segment(new_log, "20_survivor_library")
+    assert old_hint not in seg and "plain line" in seg
+    assert srv.parse_log_progress(seg) is None
+    assert srv.progress_log_segment("no marker", "20_survivor_library") == "no marker"
     now = 1000.0
     prog = srv.compute_progress("10_kiwix_essentials", 0, [[900.0, 0], [1000.0, 5 * 1024 ** 3]],
                                 5 * 1024 ** 3, "", now)

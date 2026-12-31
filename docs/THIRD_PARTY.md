@@ -11,7 +11,7 @@ to the content it downloads. Content downloaded by the app remains under its own
 
 | Project / source | What we use | License / terms note |
 |---|---|---|
-| **Kiwix / openZIM / kiwix-tools** (`download.kiwix.org`, `ghcr.io/kiwix/kiwix-serve:4.0.0`) | ZIM archive discovery + downloads; optional Kiwix-serve reader sidecar | Kiwix software is GPL-3.0 (sidecar runs as a separate container); individual ZIM contents have their own licenses (e.g. Wikimedia CC BY-SA, Stack Exchange CC BY-SA, iFixit CC BY-NC-SA) |
+| **Kiwix / openZIM / kiwix-tools** (`download.kiwix.org`, Debian `kiwix-tools` package) | ZIM archive discovery + downloads; bundled `kiwix-serve` reader process | Kiwix software is GPL-3.0 (installed as a separate Debian package, invoked as an external process, not linked into this MIT code); individual ZIM contents have their own licenses (e.g. Wikimedia CC BY-SA, Stack Exchange CC BY-SA, iFixit CC BY-NC-SA) |
 | **Wikipedia / Wikimedia projects** | Wikipedia Maxi, WikiMed, Wiktionary, Wikisource, Wikibooks, Wikivoyage, Simple English | CC BY-SA (attribution/share-alike); offline ZIMs preserve attribution metadata |
 | **Stack Exchange** | Community Q&A ZIMs (Outdoors, DIY/Home Improvement, Gardening, Cooking, Woodworking, Mechanics, Electronics, Biology, Earth Science, Physics, Medical Sciences, Chemistry, Sustainability, Ham, Crafts) | User contributions licensed CC BY-SA; respect attribution when redistributing |
 | **iFixit** | Repair guide ZIM | CC BY-NC-SA 3.0; non-commercial reuse only |
@@ -29,11 +29,11 @@ to the content it downloads. Content downloaded by the app remains under its own
 
 ## Software dependencies installed in the container
 aria2 (GPL-2.0), curl (MIT-like), wget (GPL-3.0), rclone (MIT), rsync (GPL-3.0), p7zip (LGPL),
-git (GPL-2.0), tmux (ISC), jq (MIT), file (BSD-like), `huggingface_hub` (Apache-2.0),
-`internetarchive` (AGPL-3.0), Python 3.12 (PSF), Debian base packages.
+git (GPL-2.0), tmux (ISC), jq (MIT), file (BSD-like), kiwix-tools / kiwix-serve (GPL-3.0),
+`huggingface_hub` (Apache-2.0), `internetarchive` (AGPL-3.0), Python 3.12 (PSF), Debian base packages.
 
-The optional `kiwix-serve` sidecar is a separate container image distributed by the Kiwix project
-under GPL-3.0; it is not linked into this app's code.
+`kiwix-serve` is installed from Debian as a separate program and started as an external process by
+`scripts/entrypoint.sh`; it is not linked into this app's MIT-licensed code.
 
 If you redistribute or expose the downloaded library publicly, keep the attribution and license
 files from each upstream source and verify their terms for your jurisdiction.

@@ -14,7 +14,7 @@ TerraMaster TOS) that orchestrates many upstream collections in resumable phases
 | Live per-phase progress/ETA | Yes | Partial | Partial | Partial | No | Partial |
 | Bandwidth limit + off-peak scheduler | Yes — aria2/curl/wget + queued schedule | Partial | Partial | Partial | No | Partial |
 | Import existing USB/NAS library | Yes — phase 05 read-only import | Partial | Partial | Partial | No | Partial |
-| Dedicated offline reader/serving | Yes — Kiwix-serve sidecar + Open Library button | Yes — Kiwix server | Yes — built-in | Yes — dashboard | Yes — Kiwix | No |
+| Dedicated offline reader/serving | Yes — bundled Kiwix-serve + Open Library button | Yes — Kiwix server | Yes — built-in | Yes — dashboard | Yes — Kiwix | No |
 | ZIM update watcher | Yes — compare installed vs latest upstream | Partial — catalog updates | Partial | Partial | No | N/A |
 | File browser/search over downloaded library | Yes — dashboard search/preview/download | Partial | Partial | Partial | Partial | Yes — archive UI |
 | Optional offline AI assistant | Roadmap | No | No | Yes | Partial | No |
@@ -25,7 +25,7 @@ TerraMaster TOS) that orchestrates many upstream collections in resumable phases
 
 ## Implemented since 1.1.0
 
-- Kiwix-serve sidecar reader, Kiwix update watcher, and dashboard "Open Kiwix Library" button.
+- Bundled Kiwix-serve reader, Kiwix update watcher, and dashboard "Open Kiwix Library" button.
 - Manifest/file browser with search, folder filter, sorting, pagination, safe preview/download.
 - Per-phase progress/ETA plus bandwidth limit and off-peak scheduled starts.
 - Import-existing-library phase and curated preparedness/medical/maps/films catalogs.

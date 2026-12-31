@@ -27,7 +27,7 @@ It is **not affiliated with** TerraMaster, Kiwix, Internet Archive, Survivor Lib
 
 - **App ID:** `stefanthepro-eow-library` (x86_64) · `stefanthepro-eow-library-aarch64` (aarch64 variant)
 - **Publisher:** StefanThePro
-- **Current version:** `1.2.0`
+- **Current version:** `1.2.1`
 - **License:** MIT (this software); content licenses vary by source - see [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md)
 - **Platform:** Docker (`linux/amd64` + `linux/arm64` images; TOS packages for `x86_64` and `aarch64`)
 - **Docs:** [Standards](docs/STANDARDS.md) · [API](docs/API.md) · [Catalogs](docs/CATALOGS.md) · [Publishing](docs/PUBLISHING.md) · [Comparison & roadmap](docs/COMPARISON.md) · [Third-party notices](docs/THIRD_PARTY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
@@ -37,7 +37,7 @@ It is **not affiliated with** TerraMaster, Kiwix, Internet Archive, Survivor Lib
 ## What it does
 
 - **Browser dashboard** at `http://<nas-ip>:8787` with live status, disk usage, folder sizes, phase buttons, live per-phase progress/ETA, stop/cancel button, custom URL queue, and a live log viewer.
-- **Kiwix reader sidecar** (`ghcr.io/kiwix/kiwix-serve:4.0.0`) on port `8888` serves downloaded ZIMs from the same stack; the dashboard has an **Open Kiwix Library** button and a **ZIM update watcher** comparing installed files with the latest upstream editions.
+- **Bundled Kiwix reader** on port `8888`: `kiwix-serve` (Debian `kiwix-tools`) runs alongside the dashboard in the same container, starts automatically once at least one ZIM exists, and restarts when new ZIMs arrive. The dashboard has an **Open Kiwix Library** button and a **ZIM update watcher** comparing installed files with the latest upstream editions.
 - **Library file browser** with search, folder filter, sorting, pagination, inline preview (PDF/text/images) and authenticated downloads.
 - **Bandwidth & off-peak scheduler**: set a download limit (e.g. `5M`; applied to aria2, curl, and wget) and an off-peak window (e.g. `23:00–07:00`). Jobs started outside the window wait in a cancellable scheduled state.
 - **Protected by an auto-generated access token** (stored in `_state/ui_token.txt`, mode 0600, printed once in the container log; override with `EOW_AUTH_TOKEN`). Same-origin/header checks block CSRF on all write endpoints.
@@ -82,7 +82,7 @@ The TOS release assets are attached to this repository's GitHub Releases:
 3. Open **EOW Library Builder** from the TOS desktop; it opens at `http://<nas-ip>:8787`.
 4. Read the first-boot token from the container log or `/Volume1/DockerAppData/stefanthepro-eow-library/data/EOW-Library/_state/ui_token.txt`.
 5. Click **Run Standard Batch** or individual phase buttons. Downloads run directly on your NAS.
-6. Optional: Kiwix reader is published on `http://<nas-ip>:8888` (sidecar in the same package compose project).
+6. Optional: the bundled Kiwix reader is published on `http://<nas-ip>:8888` and starts automatically once a ZIM file has been downloaded. The TOS package uses the Docker Hub image `stefanyasin/eow-library-builder`, one non-root service, and literal environment values per the TOS 7 Chapter 9 requirements.
 
 Package contents:
 ```
@@ -123,6 +123,8 @@ The repository's root `docker-compose.yml` is for local/self-hosted use; the TOS
 | `EOW_AUTH_DISABLED` | unset | Local development only: disable auth |
 | `EOW_WEBHOOK_URL` | unset | Optional JSON POST on job completion |
 | `EOW_KIWIX_URL` | UI derives `http://<host>:8888` | Reader URL shown by the **Open Kiwix Library** button |
+| `EOW_KIWIX_PORT` | `8081` | Internal `kiwix-serve` port (compose maps host `8888` to it) |
+| `EOW_KIWIX_SERVE` | `1` | Set `0` to disable the bundled `kiwix-serve` supervisor |
 | `EOW_IMPORT_SOURCE` | `/import` | Existing library source directory for `05_import_existing` |
 | `EOW_RATE_LIMIT` | unset | Default download limit (e.g. `5M`); settings in UI override |
 | `EOW_SCHEDULE` | unset | Default off-peak window (e.g. `23:00-07:00`) |
@@ -145,7 +147,7 @@ Browser (LAN) :8787  ──▶  app/server.py  (pure Python stdlib: dashboard, R
                                                    └─ 90_verify.sh (manifest + optional sha256)
                                  │ writes
                                  ▼
-               /data/EOW-Library/  ◀── read-only ──  kiwix-serve sidecar :8888
+               /data/EOW-Library/  ◀── read-only ──  bundled kiwix-serve :8888
 ```
 
 ### API
@@ -197,7 +199,7 @@ Or add targets directly in `scripts/kiwix_resolve.py` under `TARGETS`. See [docs
 - Only fetch material you have the right to store; the built-in sources are public-domain, CC-licensed, or otherwise free to redistribute. Keep upstream attribution/license files with redistributed content.
 
 ## Roadmap
-- [x] Kiwix-serve sidecar so downloaded ZIMs can be read from the same stack
+- [x] Bundled Kiwix-serve reader so downloaded ZIMs can be read from the same container
 - [x] Manifest/file browser with search over downloaded files
 - [x] Per-phase progress/ETA + bandwidth/schedule controls
 - [x] Kiwix update watcher (latest upstream ZIM editions vs installed)

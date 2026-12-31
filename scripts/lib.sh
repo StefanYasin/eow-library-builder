@@ -57,7 +57,7 @@ download_url_list() {
       continue
     fi
     log "download: $rel <- $url"
-    local curl_args=(-L --fail --retry 5 --retry-delay 5 -C - --create-dirs -A "eow-library-builder/1.2.0")
+    local curl_args=(-L --fail --retry 5 --retry-delay 5 -C - --create-dirs -A "eow-library-builder/1.2.1")
     if [ -n "$RATE_LIMIT" ]; then
       curl_args+=(--limit-rate "$RATE_LIMIT")
     fi

@@ -127,20 +127,25 @@ def validate(platform=None, app_id=None):
     svg = os.path.join(PKG, f"{DEFAULT_APP_ID}.svg")
     errors.extend(validate_icon(svg))
 
-    # compose checks
+    # compose checks (TOS 7 Chapter 9: Docker Hub image only, single non-root
+    # service with a healthcheck, literal environment values, no prohibited keys)
     dc = variant_compose(cfg)
     aid = cfg["id"]
     for needle in [f"container_name: {aid}", f"/Volume1/DockerAppData/{aid}/data:/data",
                    "restart: unless-stopped", "healthcheck:", "user: \"1000:1000\"",
-                   "x-app-meta:", "port: 8787", "ghcr.io/kiwix/kiwix-serve:4.0.0",
-                   "8888:8080", f"container_name: {aid}-kiwix"]:
+                   "x-app-meta:", "port: 8787", "8787:8080", "8888:8081",
+                   "http://localhost:8080/health"]:
         if needle not in dc:
             errors.append(f"docker-compose missing: {needle}")
+    for forbidden in ("ghcr.io", "quay.io", "privileged:", "network_mode: host", "${"):
+        if forbidden in dc:
+            errors.append(f"docker-compose contains TOS-disallowed value: {forbidden}")
     if re.search(r":latest\b", dc):
         errors.append("docker-compose must not use :latest")
-    want_img = f"ghcr.io/stefanyasin/eow-library-builder:{cfg.get('version')}"
-    if f"image: {want_img}" not in dc:
-        errors.append(f"docker-compose image tag must match config version: {want_img}")
+    want_img = f"stefanyasin/eow-library-builder:{cfg.get('version')}"
+    images = re.findall(r"^\s*image:\s*(\S+)\s*$", dc, re.M)
+    if images != [want_img]:
+        errors.append(f"docker-compose must use exactly one Docker Hub image matching config version: {want_img} (got {images})")
     return errors, cfg
 
 

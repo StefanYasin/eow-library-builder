@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: EOW Library Builder API
-  version: 1.2.0
+  version: 1.2.1
   description: >
     Local REST API for the EOW Library Builder dashboard. All /api endpoints require the
     X-EOW-Token header (or token query parameter); POST endpoints also require
